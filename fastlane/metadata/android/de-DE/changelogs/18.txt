@@ -1,0 +1,1 @@
+0.2.15: GitLab-/Codeberg-Releasequellen, Speicher-Treemap, Diagnose-Extras, Tablet-Layouts, HTTPS-WebDAV-Backup, ROOT-/data/data-Backup (Magisk-Opt-in), F-Droid-Refile-Vorbereitung. Obtainium / GitHub Releases bleiben der Haupt-Updateweg.

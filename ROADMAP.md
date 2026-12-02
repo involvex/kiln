@@ -22,6 +22,7 @@ Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker s
 
 ## Done
 
+- [x] Cut **0.2.15** (versionCode 18; tag `v0.2.15`) — M61–M69 since 0.2.14
 - [x] **M69** F-Droid refile prep (`m69-fdroid-refile-prep`; recipe + MR draft; submit after 2027-02-08)
 - [x] **M68** Debloat data license gate (`m68-debloat-license-gate`; UAD-NG GPL-3.0 not cleared; `packages: []`)
 - [x] **M67** ROOT `/data/data` backup (`m67-root-data-backup`; Magisk opt-in + libsu; `user_de` deferred)

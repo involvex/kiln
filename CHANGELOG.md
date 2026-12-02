@@ -291,7 +291,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - No telemetry; HTTPS-only network; signature checks on updates; tokens not logged
 
-[Unreleased]: https://github.com/involvex/kiln/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/involvex/kiln/compare/v0.2.15...HEAD
+[0.2.15]: https://github.com/involvex/kiln/compare/v0.2.14...v0.2.15
+[0.2.14]: https://github.com/involvex/kiln/compare/v0.2.13...v0.2.14
 [0.2.6]: https://github.com/involvex/kiln/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/involvex/kiln/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/involvex/kiln/compare/v0.2.3...v0.2.4
