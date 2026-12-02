@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.15] — 2026-12-02
+
 ### Added
 
 - **M69** F-Droid refile prep: recipe + Default MR draft for `v0.2.14`; STORE age window corrected to ≈ **2027-02-08** (do not open fdroiddata early)
@@ -18,6 +20,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **M63** Curated debloat catalog pipeline (`DebloatDbParser` + tests + source/version UI); shipped `debloat-db.json` still has `packages: []` (no invented ratings)
 - **M62** Storage squarified treemap of largest consumers (apps + scanned leftovers/orphans/large files); replaces size bars
 - **M61** GitLab.com + Codeberg release sources (Discover Releases tab + Sources share); optional forge tokens under Settings → Updates; Nightly stays GitHub-only
+
+### Added
+
+- add ROOT /data/data backup via opt-in Magisk libsu
+- add HTTPS WebDAV backup destination
+- add tablet NavigationRail and Apps list-detail
+- add diagnostics cpuinfo and thermals cards
+- harden curated debloat catalog pipeline
+- add storage treemap of largest consumers
+- add GitLab and Codeberg release sources
+
+### Fixed
+
+- use String charset for URLEncoder on minSdk 26
+- lower detekt complexity in forge helpers
+
+### Changed
+
+- Version **0.2.15** (versionCode 18)
 
 ## [0.2.14] — 2026-11-27
 
