@@ -2,11 +2,11 @@
 
 ## Audience
 
-Sideload / Obtainium users who want the post-0.2.14 feature batch in one APK.
+Sideload / Obtainium users who want the Magisk-opt-in DE backup beside the CE path already in 0.2.15.
 
 ## Announcement
 
-**Kiln 0.2.15** is out: GitLab/Codeberg release sources, storage treemap, diagnostics extras, tablet layouts, HTTPS WebDAV backup, Magisk-opt-in `/data/data` backup, and an F-Droid refile kit (official listing still waits until ≈2027-02-08). Install from [GitHub Releases](https://github.com/involvex/kiln/releases/tag/v0.2.15) or Obtainium → `https://github.com/involvex/kiln`.
+**Kiln 0.2.16** is out: ROOT `/data/user_de/0` backup (`app_de_data.tar`) packs and restores beside CE `app_data.tar` for user 0 (independent skip when DE is missing). Install from [GitHub Releases](https://github.com/involvex/kiln/releases/tag/v0.2.16) or Obtainium → `https://github.com/involvex/kiln`.
 
 ## Free channels (pick one)
 
