@@ -7,9 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.16] — 2026-12-03
+
 ### Added
 
 - **M70** ROOT `/data/user_de/0` backup beside CE `app_data.tar` (`app_de_data.tar`; user 0 only; independent skip when missing)
+
+### Added
+
+- add ROOT /data/user_de/0 backup beside CE
+
+### Changed
+
+- Version **0.2.16** (versionCode 19)
 
 ## [0.2.15] — 2026-12-02
 
