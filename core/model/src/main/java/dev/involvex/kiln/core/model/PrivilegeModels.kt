@@ -207,7 +207,6 @@ interface PrivilegedExecutor {
     /**
      * Tar `/data/data/<packageName>` into [destTarAbsolutePath] (Kiln external-cache staging only).
      * Requires [PrivilegeCapability.FULL_BACKUP]. Missing dir → success with empty skip.
-     * Does not include `/data/user_de` (deferred).
      */
     suspend fun archiveAppDataDir(packageName: String, destTarAbsolutePath: String): Result<Boolean>
 
@@ -215,6 +214,19 @@ interface PrivilegedExecutor {
      * Extract app-data tar into `/data/data`, then `restorecon -R`. Requires [PrivilegeCapability.FULL_BACKUP].
      */
     suspend fun restoreAppDataDir(packageName: String, srcTarAbsolutePath: String): Result<Unit>
+
+    /**
+     * Tar `/data/user_de/0/<packageName>` into [destTarAbsolutePath] (Kiln external-cache staging only).
+     * Requires [PrivilegeCapability.FULL_BACKUP]. Missing dir → success with empty skip.
+     * User 0 only — never accepts a user id argument.
+     */
+    suspend fun archiveAppDeDataDir(packageName: String, destTarAbsolutePath: String): Result<Boolean>
+
+    /**
+     * Extract DE app-data tar into `/data/user_de/0`, then `restorecon -R`.
+     * Requires [PrivilegeCapability.FULL_BACKUP].
+     */
+    suspend fun restoreAppDeDataDir(packageName: String, srcTarAbsolutePath: String): Result<Unit>
 
     /**
      * Magisk / libsu root opt-in (default off). Observing updates [PrivilegeStatus] after [setRootOptIn].

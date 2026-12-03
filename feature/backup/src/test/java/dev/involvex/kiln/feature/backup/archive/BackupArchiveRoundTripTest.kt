@@ -104,4 +104,45 @@ class BackupArchiveRoundTripTest {
         assertTrue(extracted.appDataTar!!.isFile)
         assertEquals(appData.length(), extracted.appDataTar!!.length())
     }
+
+    @Test
+    fun zip_round_trip_preserves_ce_and_de_app_data_tars() {
+        val apk = File(temp, "base.apk").apply { writeBytes(byteArrayOf(0x50, 0x4B, 0x03, 0x04)) }
+        val appData = File(temp, "app_data.tar").apply { writeBytes(byteArrayOf(1, 2, 3, 4, 5)) }
+        val appDeData = File(temp, "app_de_data.tar").apply { writeBytes(byteArrayOf(6, 7, 8)) }
+        val metadata = BackupArchiveMetadata(
+            packageName = "com.example.root",
+            label = "RootApp",
+            versionName = "1.1",
+            versionCode = 2,
+            signerSha256 = listOf("EE:FF"),
+            tier = BackupContentTier.ROOT,
+            createdAtEpochMs = 100L,
+            includesAppData = true,
+            includesAndroidData = false,
+            apkEntries = listOf("base.apk"),
+            hasSplits = false,
+            appDataEntry = BackupMetadataCodec.APP_DATA_ENTRY,
+            appDeDataEntry = BackupMetadataCodec.APP_DE_DATA_ENTRY,
+        )
+        val bytes = ByteArrayOutputStream().use { out ->
+            BackupArchiveWriter.write(
+                listOf(apk),
+                metadata,
+                out,
+                appDataTar = appData,
+                appDeDataTar = appDeData,
+            )
+            out.toByteArray()
+        }
+        val extractDir = File(temp, "app-de-data-out").apply { mkdirs() }
+        val extracted = BackupArchiveReader.extract(ByteArrayInputStream(bytes), extractDir).getOrNull()!!
+        assertTrue(extracted.metadata.includesAppData)
+        assertEquals(BackupMetadataCodec.APP_DATA_ENTRY, extracted.metadata.appDataEntry)
+        assertEquals(BackupMetadataCodec.APP_DE_DATA_ENTRY, extracted.metadata.appDeDataEntry)
+        assertTrue(extracted.appDataTar!!.isFile)
+        assertTrue(extracted.appDeDataTar!!.isFile)
+        assertEquals(appData.length(), extracted.appDataTar!!.length())
+        assertEquals(appDeData.length(), extracted.appDeDataTar!!.length())
+    }
 }

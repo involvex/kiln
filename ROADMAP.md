@@ -4,6 +4,7 @@ Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker s
 
 ## Now
 
+- [ ] Cut **0.2.16** after M70 merge (versionCode 19; tag `v0.2.16`)
 - [ ] Import first cleared debloat package rows into `debloat-db.json` (needs approved Apache-2.0/CC0/dual-licensed or Kiln-first-party source + NOTICE; **not** UAD-NG GPL-3.0)
 
 ## Later
@@ -19,13 +20,15 @@ Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker s
 - [ ] Share M67 ROOT `/data/data` backup (draft in SHARE.md)
 - [ ] Share M68 debloat license gate (draft in SHARE.md)
 - [ ] Share M69 F-Droid refile prep (draft in SHARE.md)
+- [ ] Share M70 ROOT `/data/user_de/0` backup (draft in SHARE.md)
 
 ## Done
 
+- [x] **M70** ROOT `/data/user_de/0` backup (`m70-user-de-backup`; `app_de_data.tar` beside CE; user 0 only)
 - [x] Cut **0.2.15** (versionCode 18; tag `v0.2.15`) — M61–M69 since 0.2.14
 - [x] **M69** F-Droid refile prep (`m69-fdroid-refile-prep`; recipe + MR draft; submit after 2027-02-08)
 - [x] **M68** Debloat data license gate (`m68-debloat-license-gate`; UAD-NG GPL-3.0 not cleared; `packages: []`)
-- [x] **M67** ROOT `/data/data` backup (`m67-root-data-backup`; Magisk opt-in + libsu; `user_de` deferred)
+- [x] **M67** ROOT `/data/data` backup (`m67-root-data-backup`; Magisk opt-in + libsu; CE only until M70)
 - [x] **M66** WebDAV backup destination (`m66-webdav-backup`; not Cloudflare/R2)
 - [x] **M65** Tablet/foldable: NavigationRail + list-detail (`m65-tablet-layouts`)
 - [x] **M64** Diagnostics extras: cpuinfo + thermals cards (`m64-diagnostics-extras`)

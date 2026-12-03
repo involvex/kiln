@@ -10,6 +10,7 @@ object BackupMetadataCodec {
     const val ANDROID_DATA_ENTRY = "android_data.tar"
     const val ANDROID_OBB_ENTRY = "android_obb.tar"
     const val APP_DATA_ENTRY = "app_data.tar"
+    const val APP_DE_DATA_ENTRY = "app_de_data.tar"
     private val json = Json {
         prettyPrint = true
         ignoreUnknownKeys = true
@@ -40,6 +41,7 @@ object BackupMetadataCodec {
         val androidDataEntry: String? = null,
         val androidObbEntry: String? = null,
         val appDataEntry: String? = null,
+        val appDeDataEntry: String? = null,
         val targetUserId: Int? = null,
     ) {
         fun toModel(): BackupArchiveMetadata = BackupArchiveMetadata(
@@ -59,6 +61,7 @@ object BackupMetadataCodec {
             androidDataEntry = androidDataEntry,
             androidObbEntry = androidObbEntry,
             appDataEntry = appDataEntry,
+            appDeDataEntry = appDeDataEntry,
             targetUserId = targetUserId,
         )
 
@@ -80,6 +83,7 @@ object BackupMetadataCodec {
                 androidDataEntry = metadata.androidDataEntry,
                 androidObbEntry = metadata.androidObbEntry,
                 appDataEntry = metadata.appDataEntry,
+                appDeDataEntry = metadata.appDeDataEntry,
                 targetUserId = metadata.targetUserId,
             )
         }

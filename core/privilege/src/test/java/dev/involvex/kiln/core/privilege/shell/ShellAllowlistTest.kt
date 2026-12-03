@@ -368,6 +368,27 @@ class ShellAllowlistTest {
         )
         assertNull(ShellAllowlist.buildArgv(ShellAllowlist.TAR_APP_DATA_OUT, listOf(pkg, "/tmp/evil.tar")))
         assertNull(ShellAllowlist.buildArgv(ShellAllowlist.RESTORECON_APP_DATA, listOf("../evil")))
+        assertEquals("/data/user_de/0", ShellAllowlist.appDeDataRootPath())
+        assertEquals("/data/user_de/0/$pkg", ShellAllowlist.appDeDataPackagePath(pkg))
+        assertNull(ShellAllowlist.appDeDataPackagePath("../evil"))
+        assertEquals(
+            listOf("tar", "-cf", tar, "-C", "/data/user_de/0", pkg),
+            ShellAllowlist.buildArgv(ShellAllowlist.TAR_APP_DE_DATA_OUT, listOf(pkg, tar)),
+        )
+        assertEquals(
+            listOf("tar", "-xf", tar, "-C", "/data/user_de/0"),
+            ShellAllowlist.buildArgv(ShellAllowlist.TAR_APP_DE_DATA_IN, listOf(pkg, tar)),
+        )
+        assertEquals(
+            listOf("restorecon", "-R", "/data/user_de/0/$pkg"),
+            ShellAllowlist.buildArgv(ShellAllowlist.RESTORECON_APP_DE_DATA, listOf(pkg)),
+        )
+        assertEquals(
+            listOf("ls", "-d", "/data/user_de/0/$pkg"),
+            ShellAllowlist.buildArgv(ShellAllowlist.LS_APP_DE_DATA, listOf(pkg)),
+        )
+        assertNull(ShellAllowlist.buildArgv(ShellAllowlist.TAR_APP_DE_DATA_OUT, listOf(pkg, "/tmp/evil.tar")))
+        assertNull(ShellAllowlist.buildArgv(ShellAllowlist.RESTORECON_APP_DE_DATA, listOf("../evil")))
         assertEquals(
             listOf("dumpsys", "meminfo"),
             ShellAllowlist.buildArgv(ShellAllowlist.DUMPSYS_MEMINFO, emptyList()),

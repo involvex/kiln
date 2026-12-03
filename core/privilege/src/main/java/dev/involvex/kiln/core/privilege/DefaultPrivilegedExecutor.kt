@@ -648,6 +648,80 @@ class DefaultPrivilegedExecutor @Inject constructor(
         }
     }
 
+    override suspend fun archiveAppDeDataDir(packageName: String, destTarAbsolutePath: String): Result<Boolean> =
+        withContext(ioDispatcher) {
+            if (PrivilegeCapability.FULL_BACKUP !in currentStatus().capabilities) {
+                return@withContext Result.failure("capability_missing:FULL_BACKUP")
+            }
+            if (!ShellAllowlist.isSafePackageName(packageName)) {
+                return@withContext Result.failure("invalid_package")
+            }
+            if (!ShellAllowlist.isSafeStagingTarPath(destTarAbsolutePath)) {
+                return@withContext Result.failure("invalid_staging_path")
+            }
+            when (val probe = invokeAllowlisted(ShellAllowlist.LS_APP_DE_DATA, listOf(packageName))) {
+                is Result.Failure -> probe
+
+                is Result.Success -> {
+                    if (probe.value.startsWith("ERR:")) {
+                        return@withContext Result.success(false)
+                    }
+                    when (
+                        val out = invokeAllowlisted(
+                            ShellAllowlist.TAR_APP_DE_DATA_OUT,
+                            listOf(packageName, destTarAbsolutePath),
+                        )
+                    ) {
+                        is Result.Failure -> out
+
+                        is Result.Success -> {
+                            if (out.value.startsWith("ERR:")) {
+                                Result.failure(out.value)
+                            } else {
+                                Result.success(true)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+    override suspend fun restoreAppDeDataDir(packageName: String, srcTarAbsolutePath: String): Result<Unit> = withContext(ioDispatcher) {
+        if (PrivilegeCapability.FULL_BACKUP !in currentStatus().capabilities) {
+            return@withContext Result.failure("capability_missing:FULL_BACKUP")
+        }
+        if (!ShellAllowlist.isSafePackageName(packageName)) {
+            return@withContext Result.failure("invalid_package")
+        }
+        if (!ShellAllowlist.isSafeStagingTarPath(srcTarAbsolutePath)) {
+            return@withContext Result.failure("invalid_staging_path")
+        }
+        when (
+            val out = invokeAllowlisted(
+                ShellAllowlist.TAR_APP_DE_DATA_IN,
+                listOf(packageName, srcTarAbsolutePath),
+            )
+        ) {
+            is Result.Failure -> out
+
+            is Result.Success -> {
+                if (out.value.startsWith("ERR:")) {
+                    return@withContext Result.failure(out.value)
+                }
+                when (val restorecon = invokeAllowlisted(ShellAllowlist.RESTORECON_APP_DE_DATA, listOf(packageName))) {
+                    is Result.Failure -> restorecon
+
+                    is Result.Success -> {
+                        if (restorecon.value.startsWith("ERR:")) {
+                            Timber.w("restorecon DE failed: %s", restorecon.value)
+                        }
+                        Result.success(Unit)
+                    }
+                }
+            }
+        }
+    }
+
     override suspend fun forceStopPackage(packageName: String): Result<Unit> = withContext(ioDispatcher) {
         val caps = currentStatus().capabilities
         if (PrivilegeCapability.FORCE_STOP !in caps && PrivilegeCapability.ACCESS_ANDROID_DATA !in caps) {
@@ -967,6 +1041,10 @@ class DefaultPrivilegedExecutor @Inject constructor(
             ShellAllowlist.TAR_APP_DATA_IN,
             ShellAllowlist.RESTORECON_APP_DATA,
             ShellAllowlist.LS_APP_DATA,
+            ShellAllowlist.TAR_APP_DE_DATA_OUT,
+            ShellAllowlist.TAR_APP_DE_DATA_IN,
+            ShellAllowlist.RESTORECON_APP_DE_DATA,
+            ShellAllowlist.LS_APP_DE_DATA,
             -> args.firstOrNull()?.takeIf { ShellAllowlist.isSafePackageName(it) }
 
             else -> args.firstOrNull()?.takeIf { ShellAllowlist.isSafePackageName(it) }

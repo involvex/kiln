@@ -2,7 +2,7 @@
 
 Living milestone tracker. Architecture and feature specs stay in [`PLAN.md`](./PLAN.md). Agent rules: [`../AGENTS.md`](../AGENTS.md).
 
-**Current status:** App version **0.2.15** (code 18), tag `v0.2.15`. **M69** F-Droid kit ready (submit on/after **2027-02-08**). Next Now: cleared debloat import (needs non-GPL source). Store: GitHub Releases + Obtainium. IzzyOnDroid declined ([repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948)); F-Droid [!58920](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/58920) closed (age / uniqueness / template).
+**Current status:** App version **0.2.15** (code 18), tag `v0.2.15`. **M70** ROOT `/data/user_de/0` backup on `m70-user-de-backup` (cut **0.2.16** after merge). **M69** F-Droid kit ready (submit on/after **2027-02-08**). Next after M70: cleared debloat import (needs non-GPL source). Store: GitHub Releases + Obtainium. IzzyOnDroid declined ([repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948)); F-Droid [!58920](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/58920) closed (age / uniqueness / template).
 
 **License:** Apache-2.0 · **Package:** `dev.involvex.kiln`
 
@@ -83,6 +83,8 @@ Living milestone tracker. Architecture and feature specs stay in [`PLAN.md`](./P
 | **M64** | Diagnostics extras | Done | [`prompts/M64-diagnostics-extras.md`](./prompts/M64-diagnostics-extras.md) · `m64-diagnostics-extras` | `dumpsys cpuinfo` + `thermalservice` pretty cards; no raw dump; no `cmd battery` |
 | **M65** | Tablet / foldable layouts | Done | [`prompts/M65-tablet-layouts.md`](./prompts/M65-tablet-layouts.md) · `m65-tablet-layouts` | NavigationRail at medium+; Apps `ListDetailSceneStrategy`; phone bar unchanged |
 | **M66** | WebDAV backup destination | Done | [`prompts/M66-webdav-backup.md`](./prompts/M66-webdav-backup.md) · `m66-webdav-backup` | HTTPS WebDAV PUT/list/GET + keep-N; password in EncryptedSharedPreferences; not R2 |
+| **M67** | ROOT `/data/data` backup | Done | [`prompts/M67-root-data-backup.md`](./prompts/M67-root-data-backup.md) · `m67-root-data-backup` | Magisk opt-in + libsu; CE `app_data.tar` + restorecon |
+| **M70** | ROOT `/data/user_de/0` backup | Done | [`prompts/M70-user-de-backup.md`](./prompts/M70-user-de-backup.md) · `m70-user-de-backup` | Pack/restore `app_de_data.tar` beside CE; user 0 only; independent skip |
 
 ---
 
@@ -104,7 +106,7 @@ Living milestone tracker. Architecture and feature specs stay in [`PLAN.md`](./P
 | Widgets / QS | Done (M26); rework Done (M46 #81) | M26 #40; M46: three Glance widgets |
 | Permission audit | Done | M27 #41 |
 | Storage phase 2 | Done | M28 #44 |
-| SAF backup rotation / data tiers / encryption | Done (M40 #69) | SAF tree + keep-N + Shizuku Android/data+obb + optional AES-GCM; **M66** WebDAV; **M67** ROOT `/data/data` |
+| SAF backup rotation / data tiers / encryption | Done (M40 #69) | SAF tree + keep-N + Shizuku Android/data+obb + optional AES-GCM; **M66** WebDAV; **M67** ROOT CE; **M70** ROOT DE (`/data/user_de/0`) |
 | APK tools 2 (inspect + compare) | Done | M29 (#47); M31 (#49); universal merge M35 (#56) |
 | Mirrors / proxy | Done | M30 #48 |
 | Freeze/hibernate, dual-user, tablet | Done | M36 freeze (#58); M53–**M58** dual-user; **M59** polish; **M65** tablet/foldable rail + Apps list-detail |
@@ -159,7 +161,7 @@ Update after each milestone. Tier = active `PrivilegedExecutor`.
 | APK tools (inspect / compare / resign / merge) | ✅ M29 inspect+compare; ✅ M31 resign + split export; ✅ M35 universal merge (#56) | NONE |
 | Freeze / hibernate | ✅ M36 (#58) — `pm suspend`/`unsuspend`; Settings list (separate from Debloat); **M56** optional census user | ≥ SHIZUKU (`DEBLOAT`) |
 | Debloat | ✅ Settings entry; denylist; snapshot; disable/enable/user-uninstall via privilege; **M57** optional census user; **M63** catalog pipeline; **M68** UAD-NG GPL not cleared (`packages: []`; UNKNOWN + expert mode) | ≥ SHIZUKU |
-| Backup (APK) | ✅ `.kilnbackup.zip`; **M40** SAF tree + keep-N; **M66** HTTPS WebDAV; Shizuku Android/data+obb when capable; **M67** ROOT `/data/data` (`app_data.tar`, Magisk opt-in; `user_de` deferred); optional AES-GCM; **M49** restore installs all split APKs; **M58** optional restore `--user N` + backup user tag | NONE (APK) / SHIZUKU (`ACCESS_ANDROID_DATA`) / ROOT (`FULL_BACKUP`) |
+| Backup (APK) | ✅ `.kilnbackup.zip`; **M40** SAF tree + keep-N; **M66** HTTPS WebDAV; Shizuku Android/data+obb when capable; **M67** ROOT `/data/data` (`app_data.tar`); **M70** ROOT `/data/user_de/0` (`app_de_data.tar`, Magisk opt-in; user 0); optional AES-GCM; **M49** restore installs all split APKs; **M58** optional restore `--user N` + backup user tag | NONE (APK) / SHIZUKU (`ACCESS_ANDROID_DATA`) / ROOT (`FULL_BACKUP`) |
 | Background auto-update | ✅ Settings hub → Updates; 12h / daily / weekly PeriodicWork; notify-only default; optional auto-enqueue for signatureMatches; global + per-app cooldown; APK rollback keep-N (1–5); ignored-updates overview; GitHub PAT under Updates | NONE (+ network; silent install/downgrade if SHIZUKU) |
 | Repo priority | ✅ Sources ↑↓ reorder; `ensureKnownRepos` preserves user priority; Auto-match / update conflict tie-break | NONE |
 | Termux RUN_COMMAND | ✅ feature flag, RequestPermission UX, configurable packageId, echo smoke test + PendingIntent; **M17: package detection** (`TermuxPackageDetector` finds renamed forks e.g. `com.involvex.termux_app`, verifies the `RunCommandService`), App Info shortcut for forks that declare their own `RUN_COMMAND` permission | NONE (Termux + permission + allow-external-apps) |
@@ -378,7 +380,7 @@ flowchart LR
 
 1. Cleared debloat package rows (not UAD-NG GPL-3.0) when a source is approved.
 2. Submit F-Droid fdroiddata MR on/after **2027-02-08** ([STORE.md](./STORE.md), [fdroid/](./fdroid/)).
-3. Done recently: **M69** F-Droid prep; **M68** license gate; **M67** ROOT `/data/data`.
+3. Done recently: **M70** ROOT `/data/user_de/0`; **M69** F-Droid prep; **M68** license gate; **M67** ROOT `/data/data`.
 
 ---
 
