@@ -46,6 +46,18 @@ object ShellAllowlist {
 
     /** Existence probe: `ls -d /data/data/<pkg>`. */
     const val LS_APP_DATA = "ls_app_data"
+
+    /** Tar `/data/user_de/0/<pkg>` → staging (ROOT / FULL_BACKUP only; user 0). */
+    const val TAR_APP_DE_DATA_OUT = "tar_app_de_data_out"
+
+    /** Extract staging tar into `/data/user_de/0` (ROOT / FULL_BACKUP only). */
+    const val TAR_APP_DE_DATA_IN = "tar_app_de_data_in"
+
+    /** `restorecon -R /data/user_de/0/<pkg>` after restore. */
+    const val RESTORECON_APP_DE_DATA = "restorecon_app_de_data"
+
+    /** Existence probe: `ls -d /data/user_de/0/<pkg>`. */
+    const val LS_APP_DE_DATA = "ls_app_de_data"
     const val AM_FORCE_STOP = "am_force_stop"
     const val DUMPSYS_MEMINFO = "dumpsys_meminfo"
     const val DUMPSYS_CPUINFO = "dumpsys_cpuinfo"
@@ -312,6 +324,37 @@ object ShellAllowlist {
             listOf("ls", "-d", path)
         }
 
+        TAR_APP_DE_DATA_OUT -> {
+            if (args.size != 2) return null
+            val packageName = args[0]
+            val destTar = args[1]
+            val deRoot = appDeDataRootPath()
+            if (!isSafePackageName(packageName) || !isSafeStagingTarPath(destTar)) return null
+            // tar -cf dest -C /data/user_de/0 packageName
+            listOf("tar", "-cf", destTar, "-C", deRoot, packageName)
+        }
+
+        TAR_APP_DE_DATA_IN -> {
+            if (args.size != 2) return null
+            val packageName = args[0]
+            val srcTar = args[1]
+            val deRoot = appDeDataRootPath()
+            if (!isSafePackageName(packageName) || !isSafeStagingTarPath(srcTar)) return null
+            listOf("tar", "-xf", srcTar, "-C", deRoot)
+        }
+
+        RESTORECON_APP_DE_DATA -> {
+            val packageName = args.singleOrNull() ?: return null
+            val path = appDeDataPackagePath(packageName) ?: return null
+            listOf("restorecon", "-R", path)
+        }
+
+        LS_APP_DE_DATA -> {
+            val packageName = args.singleOrNull() ?: return null
+            val path = appDeDataPackagePath(packageName) ?: return null
+            listOf("ls", "-d", path)
+        }
+
         AM_FORCE_STOP -> {
             val packageName = args.singleOrNull() ?: return null
             if (!isSafePackageName(packageName)) return null
@@ -356,12 +399,23 @@ object ShellAllowlist {
         return "${root.absolutePath}/$packageName"
     }
 
-    /** Fixed CE app-data root (user 0). `user_de` deferred. */
+    /** Fixed CE app-data root (user 0). */
     fun appDataRootPath(): String = APP_DATA_ROOT
 
     fun appDataPackagePath(packageName: String?): String? {
         if (packageName == null || !isSafePackageName(packageName)) return null
         return "$APP_DATA_ROOT/$packageName"
+    }
+
+    /**
+     * Fixed device-encrypted app-data root for user 0 only.
+     * Path is `/data/user_de/0` — never concatenate a user id from input.
+     */
+    fun appDeDataRootPath(): String = APP_DE_DATA_ROOT
+
+    fun appDeDataPackagePath(packageName: String?): String? {
+        if (packageName == null || !isSafePackageName(packageName)) return null
+        return "$APP_DE_DATA_ROOT/$packageName"
     }
 
     fun isSafePackageName(value: String): Boolean = value.length in 3..255 && PACKAGE_NAME.matches(value)
@@ -411,6 +465,9 @@ object ShellAllowlist {
     private const val MAX_INSTALL_MULTIPLE = 64
 
     private const val APP_DATA_ROOT = "/data/data"
+
+    /** User-0 device-encrypted credential-encrypted sibling of [APP_DATA_ROOT]. */
+    private const val APP_DE_DATA_ROOT = "/data/user_de/0"
 
     /**
      * Builds `pm enable|disable --user N package/class` from validated tokens.

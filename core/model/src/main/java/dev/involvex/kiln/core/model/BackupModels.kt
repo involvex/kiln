@@ -36,8 +36,10 @@ data class BackupArchiveMetadata(
     val encrypted: Boolean = false,
     val androidDataEntry: String? = null,
     val androidObbEntry: String? = null,
-    /** Zip entry name for `/data/data` tar when [includesAppData] (M67). */
+    /** Zip entry name for `/data/data` tar when packed (M67). */
     val appDataEntry: String? = null,
+    /** Zip entry name for `/data/user_de/0` tar when packed (M70; user 0 only). */
+    val appDeDataEntry: String? = null,
     /**
      * Intended Android user for restore install (M58 honesty note).
      * Null = unspecified / current-user default. Does not change Android/data paths.

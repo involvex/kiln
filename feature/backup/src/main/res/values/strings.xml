@@ -5,11 +5,11 @@
     <string name="backup_tier_line">Active tier: %1$s</string>
     <string name="backup_tier_none">NONE (APK only)</string>
     <string name="backup_tier_shizuku">SHIZUKU (APK + Android/data + OBB when present)</string>
-    <string name="backup_tier_root">ROOT (APK + Android/data + OBB + /data/data when present)</string>
-    <string name="backup_honesty_apk_only">Archives are .kilnbackup.zip with metadata.json. Optional AES-GCM password encryption is available. Private /data/data needs Root (Magisk opt-in or Shizuku-root).</string>
+    <string name="backup_tier_root">ROOT (APK + Android/data + OBB + /data/data + /data/user_de/0 when present)</string>
+    <string name="backup_honesty_apk_only">Archives are .kilnbackup.zip with metadata.json. Optional AES-GCM password encryption is available. Private /data/data and /data/user_de/0 need Root (Magisk opt-in or Shizuku-root).</string>
     <string name="backup_honesty_none">No Shizuku: APK-only archives. Restore installs every APK in the archive (base + splits) via PackageInstaller (system confirm) or silent install when Shizuku is ready.</string>
-    <string name="backup_honesty_shizuku">Shizuku is ready: backups can include Android/data and OBB for the selected package when those folders exist. Enable Magisk root opt-in in Privilege setup for /data/data (user_de deferred).</string>
-    <string name="backup_honesty_root">Root is available: backups can include /data/data for the selected package (CE only; /data/user_de deferred). Android/data + OBB still apply when that capability is available. Restore: install → force-stop → extract → restorecon.</string>
+    <string name="backup_honesty_shizuku">Shizuku is ready: backups can include Android/data and OBB for the selected package when those folders exist. Enable Magisk root opt-in in Privilege setup for /data/data and /data/user_de/0.</string>
+    <string name="backup_honesty_root">Root is available: backups can include /data/data and /data/user_de/0 for the selected package when those folders exist (user 0). Android/data + OBB still apply when that capability is available. Restore: install → force-stop → extract CE → extract DE → restorecon.</string>
     <string name="backup_dest_title">Backup destination</string>
     <string name="backup_dest_saf">Local folder (SAF)</string>
     <string name="backup_dest_webdav">WebDAV (HTTPS)</string>

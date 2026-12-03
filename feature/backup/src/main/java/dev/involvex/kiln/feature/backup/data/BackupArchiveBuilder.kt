@@ -44,31 +44,7 @@ class BackupArchiveBuilder @Inject constructor(
             mkdirs()
         }
         return try {
-            val includeShared = canIncludeAndroidData()
-            val includeAppData = canIncludeAppData()
-            val shared = if (includeShared) {
-                archiveSharedDirs(packageName, stage)
-            } else {
-                SharedArchiveParts(null, null, included = false)
-            }
-            val appDataTar = if (includeAppData) {
-                archiveAppData(packageName, File(stage, BackupMetadataCodec.APP_DATA_ENTRY))
-            } else {
-                null
-            }
-            val encrypted = password != null && password.isNotEmpty()
-            val metadata = metadataFor(
-                detail = detail,
-                shared = shared,
-                appDataTar = appDataTar,
-                encrypted = encrypted,
-                includeShared = includeShared,
-                includeAppData = includeAppData && appDataTar != null,
-                targetUserId = targetUserId,
-            )
-            val zipBytes = writeZip(detail.apkFiles, metadata, shared, appDataTar)
-            val payload = maybeEncrypt(zipBytes, password, encrypted)
-            Result.success(payload to metadata)
+            Result.success(buildStagedArchive(packageName, detail, stage, password, targetUserId))
         } catch (e: IOException) {
             Timber.e(e, "build archive failed")
             Result.failure(e.message ?: "backup_failed", e)
@@ -88,10 +64,48 @@ class BackupArchiveBuilder @Inject constructor(
         return File(base, "backup_stage")
     }
 
+    private suspend fun buildStagedArchive(
+        packageName: String,
+        detail: BackupPackageDetail,
+        stage: File,
+        password: CharArray?,
+        targetUserId: Int?,
+    ): Pair<ByteArray, BackupArchiveMetadata> {
+        val includeShared = canIncludeAndroidData()
+        val includeAppData = canIncludeAppData()
+        val shared = if (includeShared) {
+            archiveSharedDirs(packageName, stage)
+        } else {
+            SharedArchiveParts(null, null, included = false)
+        }
+        val appDataParts = archiveAppDataParts(packageName, stage, includeAppData)
+        val encrypted = password != null && password.isNotEmpty()
+        val metadata = metadataFor(
+            detail = detail,
+            shared = shared,
+            appDataTar = appDataParts.ceTar,
+            appDeDataTar = appDataParts.deTar,
+            encrypted = encrypted,
+            includeShared = includeShared,
+            includeAppData = includeAppData && appDataParts.packed,
+            targetUserId = targetUserId,
+        )
+        val zipBytes = writeZip(detail.apkFiles, metadata, shared, appDataParts.ceTar, appDataParts.deTar)
+        return maybeEncrypt(zipBytes, password, encrypted) to metadata
+    }
+
+    private suspend fun archiveAppDataParts(packageName: String, stage: File, includeAppData: Boolean): AppDataArchiveParts {
+        if (!includeAppData) return AppDataArchiveParts(null, null)
+        val ceTar = archiveAppData(packageName, File(stage, BackupMetadataCodec.APP_DATA_ENTRY))
+        val deTar = archiveAppDeData(packageName, File(stage, BackupMetadataCodec.APP_DE_DATA_ENTRY))
+        return AppDataArchiveParts(ceTar, deTar)
+    }
+
     private fun metadataFor(
         detail: BackupPackageDetail,
         shared: SharedArchiveParts,
         appDataTar: File?,
+        appDeDataTar: File?,
         encrypted: Boolean,
         includeShared: Boolean,
         includeAppData: Boolean,
@@ -120,22 +134,29 @@ class BackupArchiveBuilder @Inject constructor(
             androidDataEntry = shared.dataEntryName,
             androidObbEntry = shared.obbEntryName,
             appDataEntry = appDataTar?.let { BackupMetadataCodec.APP_DATA_ENTRY },
+            appDeDataEntry = appDeDataTar?.let { BackupMetadataCodec.APP_DE_DATA_ENTRY },
             targetUserId = targetUserId,
         )
     }
 
-    private fun writeZip(apkFiles: List<File>, metadata: BackupArchiveMetadata, shared: SharedArchiveParts, appDataTar: File?): ByteArray =
-        ByteArrayOutputStream().use { out ->
-            BackupArchiveWriter.write(
-                apkFiles = apkFiles,
-                metadata = metadata.copy(encrypted = false),
-                output = out,
-                androidDataTar = shared.dataTar,
-                androidObbTar = shared.obbTar,
-                appDataTar = appDataTar,
-            )
-            out.toByteArray()
-        }
+    private fun writeZip(
+        apkFiles: List<File>,
+        metadata: BackupArchiveMetadata,
+        shared: SharedArchiveParts,
+        appDataTar: File?,
+        appDeDataTar: File?,
+    ): ByteArray = ByteArrayOutputStream().use { out ->
+        BackupArchiveWriter.write(
+            apkFiles = apkFiles,
+            metadata = metadata.copy(encrypted = false),
+            output = out,
+            androidDataTar = shared.dataTar,
+            androidObbTar = shared.obbTar,
+            appDataTar = appDataTar,
+            appDeDataTar = appDeDataTar,
+        )
+        out.toByteArray()
+    }
 
     private fun maybeEncrypt(zipBytes: ByteArray, password: CharArray?, encrypted: Boolean): ByteArray {
         if (!encrypted || password == null) return zipBytes
@@ -176,6 +197,17 @@ class BackupArchiveBuilder @Inject constructor(
         is Result.Success -> if (result.value && dest.isFile && dest.length() > 0) dest else null
     }
 
+    private suspend fun archiveAppDeData(packageName: String, dest: File): File? = when (
+        val result = privilegedExecutor.archiveAppDeDataDir(packageName, dest.absolutePath)
+    ) {
+        is Result.Failure -> {
+            Timber.w("app DE data archive: %s", result.message)
+            null
+        }
+
+        is Result.Success -> if (result.value && dest.isFile && dest.length() > 0) dest else null
+    }
+
     private data class SharedArchiveParts(
         val dataTar: File?,
         val obbTar: File?,
@@ -183,6 +215,10 @@ class BackupArchiveBuilder @Inject constructor(
         val dataEntryName: String? = null,
         val obbEntryName: String? = null,
     )
+
+    private data class AppDataArchiveParts(val ceTar: File?, val deTar: File?) {
+        val packed: Boolean get() = ceTar != null || deTar != null
+    }
 
     private companion object {
         const val FORMAT_V1 = 1

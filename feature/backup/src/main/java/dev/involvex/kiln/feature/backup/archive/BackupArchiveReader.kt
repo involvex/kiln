@@ -15,6 +15,7 @@ data class BackupExtractResult(
     val androidDataTar: File?,
     val androidObbTar: File?,
     val appDataTar: File?,
+    val appDeDataTar: File?,
 )
 
 object BackupArchiveReader {
@@ -33,6 +34,7 @@ object BackupArchiveReader {
                     androidDataTar = parsed.androidDataTar,
                     androidObbTar = parsed.androidObbTar,
                     appDataTar = parsed.appDataTar,
+                    appDeDataTar = parsed.appDeDataTar,
                 ),
             )
         } catch (e: IOException) {
@@ -50,6 +52,7 @@ object BackupArchiveReader {
         val androidDataTar: File?,
         val androidObbTar: File?,
         val appDataTar: File?,
+        val appDeDataTar: File?,
     )
 
     private fun readEntries(input: InputStream, outputDir: File): Parsed {
@@ -58,6 +61,7 @@ object BackupArchiveReader {
         var androidDataTar: File? = null
         var androidObbTar: File? = null
         var appDataTar: File? = null
+        var appDeDataTar: File? = null
         ZipInputStream(input).use { zip ->
             var entry = zip.nextEntry
             while (entry != null) {
@@ -85,6 +89,12 @@ object BackupArchiveReader {
                         appDataTar = out
                     }
 
+                    name.equals(BackupMetadataCodec.APP_DE_DATA_ENTRY, ignoreCase = true) -> {
+                        val out = File(outputDir, BackupMetadataCodec.APP_DE_DATA_ENTRY)
+                        out.outputStream().use { zip.copyTo(it) }
+                        appDeDataTar = out
+                    }
+
                     name.endsWith(".apk", ignoreCase = true) -> {
                         val out = File(outputDir, name)
                         out.outputStream().use { zip.copyTo(it) }
@@ -95,7 +105,7 @@ object BackupArchiveReader {
                 entry = zip.nextEntry
             }
         }
-        return Parsed(metadata, apkFiles, androidDataTar, androidObbTar, appDataTar)
+        return Parsed(metadata, apkFiles, androidDataTar, androidObbTar, appDataTar, appDeDataTar)
     }
 
     private fun pickBaseApk(apkFiles: List<File>): File? = apkFiles.firstOrNull { it.name.equals("base.apk", ignoreCase = true) }

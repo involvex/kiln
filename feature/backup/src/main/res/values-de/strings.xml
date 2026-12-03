@@ -5,11 +5,11 @@
     <string name="backup_tier_line">Aktive Stufe: %1$s</string>
     <string name="backup_tier_none">NONE (nur APK)</string>
     <string name="backup_tier_shizuku">SHIZUKU (APK + Android/data + OBB wenn vorhanden)</string>
-    <string name="backup_tier_root">ROOT (APK + Android/data + OBB + /data/data wenn vorhanden)</string>
-    <string name="backup_honesty_apk_only">Archive sind .kilnbackup.zip mit metadata.json. Optionale AES-GCM-Passwortverschlüsselung ist verfügbar. Privates /data/data braucht Root (Magisk-Opt-in oder Shizuku-Root).</string>
+    <string name="backup_tier_root">ROOT (APK + Android/data + OBB + /data/data + /data/user_de/0 wenn vorhanden)</string>
+    <string name="backup_honesty_apk_only">Archive sind .kilnbackup.zip mit metadata.json. Optionale AES-GCM-Passwortverschlüsselung ist verfügbar. Privates /data/data und /data/user_de/0 brauchen Root (Magisk-Opt-in oder Shizuku-Root).</string>
     <string name="backup_honesty_none">Ohne Shizuku: nur APK-Archive. Wiederherstellung installiert alle APKs im Archiv (Base + Splits) per PackageInstaller (Systemdialog) oder still mit Shizuku.</string>
-    <string name="backup_honesty_shizuku">Shizuku ist bereit: Backups können Android/data und OBB des gewählten Pakets enthalten, wenn die Ordner existieren. Magisk-Root-Opt-in in der Privilege-Einrichtung für /data/data (user_de aufgeschoben).</string>
-    <string name="backup_honesty_root">Root ist verfügbar: Backups können /data/data des gewählten Pakets enthalten (nur CE; /data/user_de aufgeschoben). Android/data + OBB gelten weiter, wenn die Capability verfügbar ist. Restore: Install → Force-Stop → Entpacken → restorecon.</string>
+    <string name="backup_honesty_shizuku">Shizuku ist bereit: Backups können Android/data und OBB des gewählten Pakets enthalten, wenn die Ordner existieren. Magisk-Root-Opt-in in der Privilege-Einrichtung für /data/data und /data/user_de/0.</string>
+    <string name="backup_honesty_root">Root ist verfügbar: Backups können /data/data und /data/user_de/0 des gewählten Pakets enthalten, wenn die Ordner existieren (Nutzer 0). Android/data + OBB gelten weiter, wenn die Capability verfügbar ist. Restore: Install → Force-Stop → CE entpacken → DE entpacken → restorecon.</string>
     <string name="backup_dest_title">Backup-Ziel</string>
     <string name="backup_dest_saf">Lokaler Ordner (SAF)</string>
     <string name="backup_dest_webdav">WebDAV (HTTPS)</string>

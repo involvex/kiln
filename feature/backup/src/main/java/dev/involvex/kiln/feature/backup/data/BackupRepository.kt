@@ -380,6 +380,7 @@ class BackupRepository @Inject constructor(
                     restoreAppDataAfterInstall(
                         packageName = meta.packageName,
                         appDataTar = extracted.appDataTar,
+                        appDeDataTar = extracted.appDeDataTar,
                     )
                 }
                 activityLog.record(
@@ -475,17 +476,31 @@ class BackupRepository @Inject constructor(
         }
     }
 
-    private suspend fun restoreAppDataAfterInstall(packageName: String, appDataTar: File?) {
-        val src = appDataTar?.takeIf { it.isFile } ?: return
+    private suspend fun restoreAppDataAfterInstall(packageName: String, appDataTar: File?, appDeDataTar: File?) {
+        val ceSrc = appDataTar?.takeIf { it.isFile }
+        val deSrc = appDeDataTar?.takeIf { it.isFile }
+        if (ceSrc == null && deSrc == null) return
         val stage = archiveBuilder.stagingDir().apply { mkdirs() }
         try {
             waitUntilInstalled(packageName, timeoutMs = INSTALL_WAIT_TIMEOUT_MS)
             privilegedExecutor.forceStopPackage(packageName)
-            val staged = File(stage, BackupMetadataCodec.APP_DATA_ENTRY)
-            src.copyTo(staged, overwrite = true)
-            when (val restored = privilegedExecutor.restoreAppDataDir(packageName, staged.absolutePath)) {
-                is Result.Failure -> Timber.w("app data restore incomplete for %s: %s", packageName, restored.message)
-                is Result.Success -> Unit
+            ceSrc?.let { src ->
+                val staged = File(stage, BackupMetadataCodec.APP_DATA_ENTRY)
+                src.copyTo(staged, overwrite = true)
+                when (val restored = privilegedExecutor.restoreAppDataDir(packageName, staged.absolutePath)) {
+                    is Result.Failure -> Timber.w("app data restore incomplete for %s: %s", packageName, restored.message)
+                    is Result.Success -> Unit
+                }
+            }
+            deSrc?.let { src ->
+                val staged = File(stage, BackupMetadataCodec.APP_DE_DATA_ENTRY)
+                src.copyTo(staged, overwrite = true)
+                when (val restored = privilegedExecutor.restoreAppDeDataDir(packageName, staged.absolutePath)) {
+                    is Result.Failure ->
+                        Timber.w("app DE data restore incomplete for %s: %s", packageName, restored.message)
+
+                    is Result.Success -> Unit
+                }
             }
         } catch (e: IOException) {
             Timber.w(e, "app data restore incomplete for %s", packageName)

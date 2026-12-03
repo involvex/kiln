@@ -85,7 +85,7 @@
     <string name="privilege_avail_restricted">Eingeschränkt</string>
     <string name="privilege_avail_no">Nicht verfügbar</string>
     <string name="privilege_root_opt_in_title">Magisk-Root (Opt-in)</string>
-    <string name="privilege_root_opt_in_body">Standardmäßig aus. Wenn aktiv, kann Kiln eine Magisk-Root-Shell für FULL_BACKUP anfordern (nur /data/data; user_de aufgeschoben). Shell-Befehle bleiben auf einer festen Allowlist.</string>
+    <string name="privilege_root_opt_in_body">Standardmäßig aus. Wenn aktiv, kann Kiln eine Magisk-Root-Shell für FULL_BACKUP anfordern (/data/data und /data/user_de/0 für Nutzer 0). Shell-Befehle bleiben auf einer festen Allowlist.</string>
     <string name="privilege_root_opt_in_toggle">Magisk-Root erlauben</string>
     <string name="privilege_root_granted">Root-Shell gewährt — FULL_BACKUP nach Aktualisieren verfügbar</string>
     <string name="privilege_root_pending">Root aktiviert — Magisk bestätigen, dann erneut prüfen</string>

@@ -172,11 +172,11 @@ Die UI fragt nie „ist Shizuku da?", sondern `capabilities: Set<Capability>` au
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | NONE                | APK(s) sichern, Einstellungen der App selbst; **keine** fremden App-Daten (Android sperrt `/data/data`)                          |
 | SHIZUKU (shell)     | APK + `Android/data` + `Android/obb` (Zugriff als shell-UID); App-Daten in `/data/data` nur bei Apps, die selbst Backup erlauben |
-| ROOT / Shizuku-Root | Volles Backup `/data/data` + `/data/user_de` + Berechtigungen; Restore mit korrektem Owner/SELinux-Kontext (`restorecon`)        |
+| ROOT / Shizuku-Root | Volles Backup `/data/data` + `/data/user_de/0` (Nutzer 0) + Berechtigungen; Restore mit korrektem Owner/SELinux-Kontext (`restorecon`) |
 
-- Format: zip + `metadata.json` (Paket, Version, Signatur, Zeit, Tier); optional AES-GCM (Passwort/PBKDF2) → **M40**; ROOT-Daten später
+- Format: zip + `metadata.json` (Paket, Version, Signatur, Zeit, Tier); optional AES-GCM (Passwort/PBKDF2) → **M40**; ROOT CE → **M67**; ROOT DE → **M70**
 - Ziel: SAF-Ordner mit keep-N Rotation → **M40**; WebDAV (HTTPS) → **M66**; Cloudflare R2 (S3) weiterhin deferred
-- Restore-Reihenfolge: APK installieren → `force-stop` → Daten entpacken → Owner/Kontext setzen
+- Restore-Reihenfolge: APK installieren → `force-stop` → CE/DE Daten entpacken → Owner/Kontext setzen
 - Realistisch: Vollständige Datenbackups ohne Root sind **nicht** zuverlässig machbar. Die UI muss das klar kommunizieren. Referenz: Neo Backup, Swift Backup, AppManager
 
 ### 4.7 Termux-Integration (optional, `feature:termux`, Feature-Flag)
@@ -487,3 +487,5 @@ Priorität: **P1** = nach M6 sinnvoll, **P2** = nach M10, **P3** = nur bei Bedar
 52. **M68** Debloat data license gate → Done (`m68-debloat-license-gate`; UAD-NG GPL-3.0 not cleared)
 53. **M69** F-Droid refile prep → Done (`m69-fdroid-refile-prep`; submit after ≈2027-02-08)
 54. Cut **0.2.15** (versionCode 18) → Done (`v0.2.15`; M61–M69)
+55. **M70** ROOT `/data/user_de/0` backup → Done (`m70-user-de-backup`; CE + DE for user 0)
+56. Cut **0.2.16** (versionCode 19) after M70 merge
