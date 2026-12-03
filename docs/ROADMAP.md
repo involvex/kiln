@@ -2,7 +2,7 @@
 
 Living milestone tracker. Architecture and feature specs stay in [`PLAN.md`](./PLAN.md). Agent rules: [`../AGENTS.md`](../AGENTS.md).
 
-**Current status:** App version **0.2.16** (code 19), tag `v0.2.16`. **M70** ROOT `/data/user_de/0` backup on `m70-user-de-backup` (cut **0.2.16** after merge). **M69** F-Droid kit ready (submit on/after **2027-02-08**). Next after M70: cleared debloat import (needs non-GPL source). Store: GitHub Releases + Obtainium. IzzyOnDroid declined ([repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948)); F-Droid [!58920](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/58920) closed (age / uniqueness / template).
+**Current status:** App version **0.2.16** (code 19), tag `v0.2.16`. **M70** ROOT `/data/user_de/0` backup shipped. **M69** F-Droid kit ready (submit on/after **2027-02-08**). Next Now: cleared debloat import (needs non-GPL source). Store: GitHub Releases + Obtainium. IzzyOnDroid declined ([repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948)); F-Droid [!58920](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/58920) closed (age / uniqueness / template).
 
 **License:** Apache-2.0 · **Package:** `dev.involvex.kiln`
 
@@ -127,7 +127,7 @@ Living milestone tracker. Architecture and feature specs stay in [`PLAN.md`](./P
 
 Update after each milestone. Tier = active `PrivilegedExecutor`.
 
-| Feature | Now (main / 0.2.15) | Needs tier |
+| Feature | Now (main / 0.2.16) | Needs tier |
 | --- | --- | --- |
 | Navigation shell / theme | ✅ Nav3, bottom bar (compact) / NavigationRail (medium+), Apps list-detail, design system | NONE |
 | List installed apps | ✅ Summary list, search, User/System/All, sort; update badges | NONE |

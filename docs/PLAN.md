@@ -488,4 +488,4 @@ Priorität: **P1** = nach M6 sinnvoll, **P2** = nach M10, **P3** = nur bei Bedar
 53. **M69** F-Droid refile prep → Done (`m69-fdroid-refile-prep`; submit after ≈2027-02-08)
 54. Cut **0.2.15** (versionCode 18) → Done (`v0.2.15`; M61–M69)
 55. **M70** ROOT `/data/user_de/0` backup → Done (`m70-user-de-backup`; CE + DE for user 0)
-56. Cut **0.2.16** (versionCode 19) after M70 merge
+56. Cut **0.2.16** (versionCode 19) → Done (`v0.2.16`)
