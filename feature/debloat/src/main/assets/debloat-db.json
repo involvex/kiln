@@ -1,6 +1,151 @@
 {
-  "version": 1,
-  "source": "kiln-empty",
-  "notes": "M68: UAD-NG uad_lists.json is GPL-3.0 — not cleared for Apache-2.0 Kiln (docs/reference.md). packages stay empty until an approved Apache-2.0/CC0/dual-licensed or Kiln-first-party curated source lands with NOTICE. Do not invent ratings. Unknown installed packages use UNKNOWN and require expert mode.",
-  "packages": []
+  "version": 2,
+  "source": "kiln-first-party-denylist",
+  "notes": "M71: Kiln-first-party curated rows. Every package is UNSAFE and mirrors ProtectedPackages.HARD_PACKAGES plus Kiln itself (PLAN §4.10 hard denylist). Not derived from UAD-NG (GPL-3.0). No OEM “safe to remove” ratings — those stay UNKNOWN until a cleared third-party or maintainer-authored RECOMMENDED/ADVANCED source lands. See docs/reference.md and NOTICE.",
+  "packages": [
+    {
+      "pkg": "dev.involvex.kiln",
+      "label": "Kiln",
+      "vendor": "Kiln",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Kiln itself. Hard-blocked (kiln_self); never disable or uninstall via Debloat.",
+      "breaks": ["Kiln app and all its features"]
+    },
+    {
+      "pkg": "moe.shizuku.privileged.api",
+      "label": "Shizuku",
+      "vendor": "Rikka",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Shizuku manager. Hard denylist — privilege tier for Debloat and other shell capabilities.",
+      "breaks": ["Shizuku binder", "silent install", "debloat", "privileged shell"]
+    },
+    {
+      "pkg": "af.shizuku.plus.api",
+      "label": "ShizukuPlus",
+      "vendor": "ShizukuPlus",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "ShizukuPlus manager. Hard denylist — alternate privilege provider for Kiln.",
+      "breaks": ["ShizukuPlus binder", "privileged shell"]
+    },
+    {
+      "pkg": "com.android.systemui",
+      "label": "System UI",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Android System UI. Hard denylist — status bar, navigation, lock screen shell.",
+      "breaks": ["status bar", "navigation", "notifications", "lock screen"]
+    },
+    {
+      "pkg": "com.android.settings",
+      "label": "Settings",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "System Settings. Hard denylist — device configuration entry point.",
+      "breaks": ["Settings app", "system preferences"]
+    },
+    {
+      "pkg": "com.android.phone",
+      "label": "Phone",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Phone / telephony UI. Hard denylist — cellular calling stack.",
+      "breaks": ["voice calls", "SIM UI"]
+    },
+    {
+      "pkg": "com.android.server.telecom",
+      "label": "Telecom",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Telecom server. Hard denylist — call routing and connection service.",
+      "breaks": ["incoming/outgoing calls", "telecom roles"]
+    },
+    {
+      "pkg": "com.android.telephony",
+      "label": "Telephony",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Telephony package. Hard denylist — radio / telephony framework glue.",
+      "breaks": ["cellular radio services"]
+    },
+    {
+      "pkg": "com.android.packageinstaller",
+      "label": "Package Installer",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "AOSP Package Installer. Hard denylist — system confirm install UI.",
+      "breaks": ["APK install confirm dialog"]
+    },
+    {
+      "pkg": "com.google.android.packageinstaller",
+      "label": "Package Installer (Google)",
+      "vendor": "Google",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Google Package Installer. Hard denylist — system confirm install UI on GMS devices.",
+      "breaks": ["APK install confirm dialog"]
+    },
+    {
+      "pkg": "com.android.permissioncontroller",
+      "label": "Permission Controller",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Permission Controller. Hard denylist — runtime permission UI and grants.",
+      "breaks": ["permission dialogs", "permission management"]
+    },
+    {
+      "pkg": "com.google.android.permissioncontroller",
+      "label": "Permission Controller (Google)",
+      "vendor": "Google",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Google Permission Controller. Hard denylist — runtime permission UI on GMS devices.",
+      "breaks": ["permission dialogs", "permission management"]
+    },
+    {
+      "pkg": "com.android.webview",
+      "label": "WebView",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Android System WebView (AOSP). Hard denylist — in-app web rendering provider.",
+      "breaks": ["WebView-based apps", "in-app browsers"]
+    },
+    {
+      "pkg": "com.google.android.webview",
+      "label": "Android System WebView",
+      "vendor": "Google",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Google Android System WebView. Hard denylist — in-app web rendering provider.",
+      "breaks": ["WebView-based apps", "in-app browsers"]
+    },
+    {
+      "pkg": "com.android.providers.settings",
+      "label": "Settings Storage",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Settings provider. Hard denylist — system settings content provider.",
+      "breaks": ["Settings.Secure/System/Global storage"]
+    },
+    {
+      "pkg": "android",
+      "label": "Android System",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Framework package “android”. Hard denylist — core system package.",
+      "breaks": ["entire Android framework"]
+    }
+  ]
 }

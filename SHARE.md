@@ -2,11 +2,11 @@
 
 ## Audience
 
-Sideload / Obtainium users who want the Magisk-opt-in DE backup beside the CE path already in 0.2.15.
+Sideload / Obtainium users who want the first license-cleared debloat catalog (hard-denylist UNSAFE rows) after 0.2.16’s DE backup.
 
 ## Announcement
 
-**Kiln 0.2.16** is out: ROOT `/data/user_de/0` backup (`app_de_data.tar`) packs and restores beside CE `app_data.tar` for user 0 (independent skip when DE is missing). Install from [GitHub Releases](https://github.com/involvex/kiln/releases/tag/v0.2.16) or Obtainium → `https://github.com/involvex/kiln`.
+**Kiln 0.2.17** is out: first cleared debloat catalog — Kiln-first-party `kiln-first-party-denylist` marks hard-denylist packages (and Kiln itself) as **UNSAFE**. No UAD-NG import; other packages stay UNKNOWN + expert mode. Install from [GitHub Releases](https://github.com/involvex/kiln/releases/tag/v0.2.17) or Obtainium → `https://github.com/involvex/kiln`.
 
 ## Free channels (pick one)
 

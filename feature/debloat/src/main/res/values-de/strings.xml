@@ -5,7 +5,7 @@
     <string name="debloat_catalog_meta">Kuratierter Katalog: %1$s · v%2$d · %3$d bewertete Pakete</string>
     <string name="debloat_catalog_source_unknown">nicht verfügbar</string>
     <string name="debloat_need_shizuku_title">Shizuku nötig</string>
-    <string name="debloat_need_shizuku_body">Debloat braucht die Capability DEBLOAT (Shizuku-Shell). Privilege-Einrichtung öffnen. Ohne kuratierte Ratings sind Aktionen nur im Expertenmodus möglich.</string>
+    <string name="debloat_need_shizuku_body">Debloat braucht die Capability DEBLOAT (Shizuku-Shell). Privilege-Einrichtung öffnen. Der kuratierte Katalog markiert Hard-Denylist-Pakete als UNSAFE; andere Pakete bleiben UNKNOWN bis zum Expertenmodus.</string>
     <string name="debloat_open_privilege">Privilege-Einrichtung</string>
     <string name="debloat_back">Zurück</string>
     <string name="debloat_no_snapshot">Noch kein Snapshot — vor Änderungen speichern.</string>

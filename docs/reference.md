@@ -42,7 +42,14 @@ Keep reference checkouts **outside** this repository. Do not commit machine-loca
 - Upstream: [Universal-Debloater-Alliance/universal-android-debloater-next-generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) (lists: `resources/assets/uad_lists.json`)
 - SPDX (repo LICENSE, verified 2026-11-28): **GPL-3.0** (GNU GPL v3). The package catalogue is treated as the same copyleft data; other apps that ship it (e.g. OpenADB) also label it GPL-3.0.
 - **Kiln decision (M68):** **not cleared** for bundling into Apache-2.0 Kiln. Do **not** import `uad_lists.json` into `debloat-db.json`. Do not invent substitute OEM ratings. Behaviour observation only.
-- Cleared import later requires an approved **Apache-2.0 / CC0 / explicitly dual-licensed / Kiln-first-party curated** source, SPDX in this file, attribution in root `NOTICE`, then a PR that maps ratings 1:1 (no AI-invented rows).
+
+## Kiln-first-party debloat catalog (cleared — M71)
+
+- **Source id:** `kiln-first-party-denylist` in `feature/debloat/src/main/assets/debloat-db.json`
+- **SPDX:** Apache-2.0 (same as Kiln; authored in-tree)
+- **Provenance:** Rows are **UNSAFE only** and 1:1 with `ProtectedPackages.HARD_PACKAGES` plus `dev.involvex.kiln` (PLAN §4.10 hard denylist / kiln_self). Descriptions state why Kiln blocks the package — not OEM bloat advice.
+- **Attribution:** root `NOTICE` (Debloat catalog section)
+- **Not included:** RECOMMENDED / ADVANCED / EXPERT OEM “safe to remove” ratings. Unlisted installed packages stay **UNKNOWN** (expert mode). A future PR may add maintainer-authored or third-party Apache-2.0/CC0/dual-licensed rows with SPDX + NOTICE updates; never invent ratings from memory; never import UAD-NG.
 
 ## Other public references
 

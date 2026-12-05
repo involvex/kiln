@@ -275,7 +275,7 @@ Je nach Android-Version/ROM lehnt das System manche Pakete ab (`SecurityExceptio
 }
 ```
 
-- Bewertungen **nicht erfinden**: Cursor/AI darf Ratings nicht aus dem Gedächtnis generieren. Startdatenbank klein halten und aus einer geprüften Quelle ableiten. **M68:** UAD-NG `uad_lists.json` ist **GPL-3.0** und für Kiln **nicht freigegeben** (`docs/reference.md`); `packages: []` bis eine Apache-2.0/CC0/dual-licensed oder Kiln-first-party Quelle mit `NOTICE` kommt. Unbekannte Pakete = Rating „UNBEKANNT", keine Aktion ohne Expertenmodus.
+- Bewertungen **nicht erfinden**: Cursor/AI darf Ratings nicht aus dem Gedächtnis generieren. Startdatenbank klein halten und aus einer geprüften Quelle ableiten. **M68:** UAD-NG `uad_lists.json` ist **GPL-3.0** und für Kiln **nicht freigegeben** (`docs/reference.md`). **M71:** Kiln-first-party Quelle `kiln-first-party-denylist` (Apache-2.0, `NOTICE`) — nur **UNSAFE**-Zeilen 1:1 zu `ProtectedPackages.HARD_PACKAGES` + Kiln selbst; keine erfundenen OEM-„sicher entfernen"-Ratings. Unbekannte Pakete = Rating „UNBEKANNT", keine Aktion ohne Expertenmodus.
 - Filter: Vendor, Kategorie, Rating, „aktuell aktiv/deaktiviert/entfernt", Suche.
 
 **Sicherheitsnetze (Pflicht, ohne diese nicht ausliefern)**
@@ -489,3 +489,5 @@ Priorität: **P1** = nach M6 sinnvoll, **P2** = nach M10, **P3** = nur bei Bedar
 54. Cut **0.2.15** (versionCode 18) → Done (`v0.2.15`; M61–M69)
 55. **M70** ROOT `/data/user_de/0` backup → Done (`m70-user-de-backup`; CE + DE for user 0)
 56. Cut **0.2.16** (versionCode 19) → Done (`v0.2.16`)
+57. **M71** Cleared debloat import → Done (`m71-cleared-debloat-import`; Kiln-first-party UNSAFE denylist)
+58. Cut **0.2.17** (versionCode 20) → Done (`v0.2.17`)

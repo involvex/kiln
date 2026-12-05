@@ -1,0 +1,1 @@
+0.2.17: Erster freigegebener Debloat-Katalog (Kiln-first-party UNSAFE Hard-Denylist; kein UAD-NG). Primärer Update-Pfad: Obtainium / GitHub Releases.
