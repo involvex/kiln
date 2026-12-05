@@ -25,7 +25,7 @@ In one app (no Play Services, no analytics):
 - APK inspect / split install / merge / resign tooling
 - Storage cleanup with trash + treemap of large consumers
 - Backup / restore (`.kilnbackup.zip`, optional AES-GCM; SAF + HTTPS WebDAV; optional Shizuku Android/data+obb; optional Magisk `/data/data`)
-- Debloat with snapshots / denylist (ratings catalog empty until a license-cleared source; UNKNOWN + expert mode)
+- Debloat with snapshots / denylist (Kiln-first-party UNSAFE hard-denylist catalog; other packages UNKNOWN + expert mode; no UAD-NG)
 - Optional Shizuku: silent install, component toggles, process/diagnostics dumps, dual-user census
 - Optional Termux `RUN_COMMAND` hooks (off by default)
 - Phone + tablet/foldable layouts (NavigationRail / list-detail)

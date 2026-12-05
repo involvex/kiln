@@ -4,11 +4,10 @@ Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker s
 
 ## Now
 
-- [ ] Import first cleared debloat package rows into `debloat-db.json` (needs approved Apache-2.0/CC0/dual-licensed or Kiln-first-party source + NOTICE; **not** UAD-NG GPL-3.0)
+- [ ] Submit F-Droid fdroiddata MR on/after **2027-02-08** (kit: [docs/fdroid/](./docs/fdroid/); do not open early)
 
 ## Later
 
-- [ ] Submit F-Droid fdroiddata MR on/after **2027-02-08** (kit: [docs/fdroid/](./docs/fdroid/); do not open early)
 - [ ] Share 0.2.14 device diagnostics (draft in SHARE.md)
 - [ ] Share M61 GitLab + Codeberg release sources (draft in SHARE.md)
 - [ ] Share M62 storage treemap (draft in SHARE.md)
@@ -20,9 +19,12 @@ Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker s
 - [ ] Share M68 debloat license gate (draft in SHARE.md)
 - [ ] Share M69 F-Droid refile prep (draft in SHARE.md)
 - [ ] Share M70 ROOT `/data/user_de/0` backup (draft in SHARE.md)
+- [ ] Share M71 cleared debloat catalog (draft in SHARE.md)
 
 ## Done
 
+- [x] Cut **0.2.17** (versionCode 20; tag `v0.2.17`) — M71 Kiln-first-party UNSAFE denylist catalog
+- [x] **M71** Cleared debloat import (`m71-cleared-debloat-import`; `kiln-first-party-denylist`; no UAD-NG)
 - [x] Cut **0.2.16** (versionCode 19; tag `v0.2.16`) — M70 `/data/user_de/0` backup
 - [x] **M70** ROOT `/data/user_de/0` backup (`m70-user-de-backup`; `app_de_data.tar` beside CE; user 0 only)
 - [x] Cut **0.2.15** (versionCode 18; tag `v0.2.15`) — M61–M69 since 0.2.14

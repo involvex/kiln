@@ -1,11 +1,24 @@
 package dev.involvex.kiln.feature.debloat.catalog
 
 import dev.involvex.kiln.core.model.DebloatRating
+import dev.involvex.kiln.core.model.ProtectedPackages
+import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class DebloatDbParserTest {
+    private fun shippedAssetText(): String {
+        val candidates =
+            listOf(
+                File("src/main/assets/debloat-db.json"),
+                File("feature/debloat/src/main/assets/debloat-db.json"),
+            )
+        val file = candidates.firstOrNull { it.isFile }
+            ?: error("debloat-db.json not found under ${candidates.map { it.path }}")
+        return file.readText()
+    }
+
     @Test
     fun empty_packages_keeps_metadata() {
         val doc = DebloatDbParser.parse(
@@ -61,20 +74,20 @@ class DebloatDbParserTest {
     }
 
     @Test
-    fun shipped_asset_shape_parses_empty() {
-        // Mirrors feature/debloat assets — keep packages empty (UAD-NG GPL-3.0 not cleared).
-        val doc = DebloatDbParser.parse(
-            """
-            {
-              "version": 1,
-              "source": "kiln-empty",
-              "notes": "M68: UAD-NG uad_lists.json is GPL-3.0 — not cleared for Apache-2.0 Kiln (docs/reference.md). packages stay empty until an approved Apache-2.0/CC0/dual-licensed or Kiln-first-party curated source lands with NOTICE. Do not invent ratings. Unknown installed packages use UNKNOWN and require expert mode.",
-              "packages": []
-            }
-            """.trimIndent(),
-        )
-        assertEquals("kiln-empty", doc.source)
-        assertTrue(doc.entries.isEmpty())
-        assertEquals(0, doc.packageCount)
+    fun shipped_asset_is_first_party_unsafe_denylist() {
+        val doc = DebloatDbParser.parse(shippedAssetText())
+        assertEquals(2, doc.version)
+        assertEquals("kiln-first-party-denylist", doc.source)
+        assertEquals(ProtectedPackages.HARD_PACKAGES.size + 1, doc.packageCount)
+        assertTrue(doc.entries.containsKey("dev.involvex.kiln"))
+        for (pkg in ProtectedPackages.HARD_PACKAGES) {
+            val entry = doc.entries.getValue(pkg)
+            assertEquals(DebloatRating.UNSAFE, entry.rating, pkg)
+            assertEquals("protected", entry.category, pkg)
+        }
+        assertEquals(DebloatRating.UNSAFE, doc.entries.getValue("dev.involvex.kiln").rating)
+        assertTrue(doc.entries.values.none { it.rating == DebloatRating.RECOMMENDED })
+        assertTrue(doc.entries.values.none { it.rating == DebloatRating.ADVANCED })
+        assertTrue(doc.entries.values.none { it.rating == DebloatRating.EXPERT })
     }
 }

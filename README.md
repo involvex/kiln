@@ -4,8 +4,8 @@ All-in-one package, APK, and storage manager for Android (`dev.involvex.kiln`).
 
 - **Package:** `dev.involvex.kiln`
 - **License:** [Apache-2.0](./LICENSE)
-- **Status:** `0.2.16` + **M70** ROOT `/data/user_de/0` backup. **M69** F-Droid refile prep (submit after ≈2027-02-08). Primary install: GitHub Releases + Obtainium. See [ROADMAP.md](./ROADMAP.md) · [docs/STORE.md](./docs/STORE.md)
-- **Version:** `0.2.16` (versionCode 19)
+- **Status:** `0.2.17` + **M71** Kiln-first-party UNSAFE debloat catalog. **M69** F-Droid refile prep (submit after ≈2027-02-08). Primary install: GitHub Releases + Obtainium. See [ROADMAP.md](./ROADMAP.md) · [docs/STORE.md](./docs/STORE.md)
+- **Version:** `0.2.17` (versionCode 20)
 
 Kiln unifies F-Droid/GitHub sources, APK tools, app backup, storage cleanup, optional debloat, optional Termux hooks, and F-Droid catalog discovery. Privileged actions run through Shizuku/ShizukuPlus or Root when available; Tier NONE stays useful without them.
 

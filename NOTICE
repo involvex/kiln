@@ -22,6 +22,9 @@ Licensed under the Apache License, Version 2.0
 Debloat catalog
 No third-party package rating list is bundled. Universal Android Debloater NG
 (uad_lists.json) is GPL-3.0 and is not imported into Kiln (see docs/reference.md).
-Shipped feature/debloat/src/main/assets/debloat-db.json has packages: [] until a
-license-cleared source is approved and attributed here.
+
+M71 ships a Kiln-first-party curated catalog (source: kiln-first-party-denylist)
+under Apache-2.0. Rows are UNSAFE only and mirror ProtectedPackages.HARD_PACKAGES
+plus Kiln itself (PLAN §4.10 hard denylist). Not derived from UAD-NG or any
+OEM “safe to remove” list. Asset: feature/debloat/src/main/assets/debloat-db.json.
 -------------------------------------------------------------------------------

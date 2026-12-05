@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.17] — 2026-12-05
+
+### Added
+
+- **M71** Cleared debloat catalog: Kiln-first-party `kiln-first-party-denylist` UNSAFE rows (hard denylist + Kiln self); no UAD-NG; unlisted packages stay UNKNOWN
+
+### Changed
+
+- Version **0.2.17** (versionCode 20)
+
 ## [0.2.16] — 2026-12-03
 
 ### Added
