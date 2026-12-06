@@ -2,24 +2,36 @@
 
 Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker stay in [`docs/PLAN.md`](./docs/PLAN.md) and [`docs/ROADMAP.md`](./docs/ROADMAP.md).
 
+**Last reviewed:** 2026-12-06 · **Open GitHub issues:** none
+
 ## Now
 
 - [ ] Submit F-Droid fdroiddata MR on/after **2027-02-08** (kit: [docs/fdroid/](./docs/fdroid/); do not open early)
 
-## Later
+## Next (value order)
 
-- [ ] Share 0.2.14 device diagnostics (draft in SHARE.md)
-- [ ] Share M61 GitLab + Codeberg release sources (draft in SHARE.md)
-- [ ] Share M62 storage treemap (draft in SHARE.md)
-- [ ] Share M63 curated debloat catalog pipeline (draft in SHARE.md)
-- [ ] Share M64 diagnostics extras (draft in SHARE.md)
-- [ ] Share M65 tablet / foldable layouts (draft in SHARE.md)
-- [ ] Share M66 WebDAV backup destination (draft in SHARE.md)
-- [ ] Share M67 ROOT `/data/data` backup (draft in SHARE.md)
-- [ ] Share M68 debloat license gate (draft in SHARE.md)
-- [ ] Share M69 F-Droid refile prep (draft in SHARE.md)
-- [ ] Share M70 ROOT `/data/user_de/0` backup (draft in SHARE.md)
-- [ ] Share M71 cleared debloat catalog (draft in SHARE.md)
+Product work after **M71** / `0.2.17` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md) §Next steps):
+
+1. **F-Droid submit** — calendar gate only until 2027-02-08; kit is ready.
+2. **Debloat catalog rows** — grow `kiln-first-party-denylist` from maintainer-curated Apache-2.0/CC0 sources only (never UAD-NG / invented ratings).
+3. **Optional** — Kiln-Config Cloudflare sync (PLAN §12; not scheduled).
+4. **Low** — HyperOS M1–M8 regression checklist (ad hoc; not a release gate).
+
+## Later (content / comms)
+
+Share drafts in [`SHARE.md`](./SHARE.md) — ship when useful, not blocking releases:
+
+- [ ] Share M71 cleared debloat catalog (most recent feature)
+- [ ] Share M70 ROOT `/data/user_de/0` backup
+- [ ] Share M69 F-Droid refile prep
+- [ ] Share M68 debloat license gate
+- [ ] Share M66 WebDAV backup destination
+- [ ] Share M65 tablet / foldable layouts
+- [ ] Share M64 diagnostics extras
+- [ ] Share M62 storage treemap
+- [ ] Share M61 GitLab + Codeberg release sources
+- [ ] Share 0.2.14 device diagnostics
+- [ ] Share M63 curated debloat catalog pipeline (empty `packages` today)
 
 ## Done
 
