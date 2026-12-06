@@ -483,7 +483,14 @@ class DefaultAppUpdateRepository @Inject constructor(
         local: InstalledAppMatchInput,
         watchOnly: Boolean,
     ): AppUpdateInfo? = when (
-        val result = latestMatchingRelease(forge, ownerRepo, regex, channel)
+        val result = latestMatchingRelease(
+            forge = forge,
+            ownerRepo = ownerRepo,
+            regex = regex,
+            channel = channel,
+            // Watch-only forge rows may still say STABLE; match Discovery explore fallback.
+            fallbackToPreRelease = watchOnly && channel == GitHubReleaseChannel.STABLE,
+        )
     ) {
         is Result.Failure -> {
             Timber.d("%s update check failed for %s", forge.displayLabel(), packageName)
@@ -519,10 +526,16 @@ class DefaultAppUpdateRepository @Inject constructor(
         ownerRepo: String,
         regex: Regex,
         channel: GitHubReleaseChannel,
+        fallbackToPreRelease: Boolean = false,
     ): Result<GitHubReleasePick> = when (forge) {
-        ReleaseForge.GITHUB -> gitHubReleasesClient.latestMatchingRelease(ownerRepo, regex, channel)
-        ReleaseForge.GITLAB -> gitLabReleasesClient.latestMatchingRelease(ownerRepo, regex, channel)
-        ReleaseForge.CODEBERG -> codebergReleasesClient.latestMatchingRelease(ownerRepo, regex, channel)
+        ReleaseForge.GITHUB ->
+            gitHubReleasesClient.latestMatchingRelease(ownerRepo, regex, channel, fallbackToPreRelease)
+
+        ReleaseForge.GITLAB ->
+            gitLabReleasesClient.latestMatchingRelease(ownerRepo, regex, channel, fallbackToPreRelease)
+
+        ReleaseForge.CODEBERG ->
+            codebergReleasesClient.latestMatchingRelease(ownerRepo, regex, channel, fallbackToPreRelease)
     }
 
     private suspend fun findGitHubNightlyUpdate(

@@ -144,6 +144,46 @@ class DefaultAppUpdateRepositoryRefreshTest {
     }
 
     @Test
+    fun checkForUpdates_watchOnlyStable_usesPrereleaseFallback() = runBlocking {
+        coEvery { managedAppDao.getAll() } returns listOf(
+            ManagedAppEntity(
+                packageName = PKG,
+                sourceId = "github:owner/repo",
+                confidence = "MEDIUM",
+                pinned = true,
+                ignoreUpdates = false,
+                githubOwnerRepo = "owner/repo",
+                githubAssetRegex = ".*\\.apk$",
+                githubChannel = "STABLE",
+                watchOnly = true,
+            ),
+        )
+        coEvery { installedAppsReader.userApps() } returns emptyList()
+        coEvery {
+            gitHubReleasesClient.latestMatchingRelease(any(), any(), any(), fallbackToPreRelease = true)
+        } returns Result.success(
+            GitHubReleasePick(
+                tagName = "v2.0-beta",
+                assetName = "app.apk",
+                downloadUrl = "https://example.com/app.apk",
+                sizeBytes = 10L,
+                releaseNotes = null,
+            ),
+        )
+
+        repository.checkForUpdates()
+
+        coVerify(atLeast = 1) {
+            gitHubReleasesClient.latestMatchingRelease(
+                "owner/repo",
+                any(),
+                GitHubReleaseChannel.STABLE,
+                fallbackToPreRelease = true,
+            )
+        }
+    }
+
+    @Test
     fun linkManagedSource_withGitHub_probesImmediately() = runBlocking {
         coEvery { managedAppDao.get(PKG) } returns null
         coEvery {
