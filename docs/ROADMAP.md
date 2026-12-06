@@ -111,7 +111,7 @@ Living milestone tracker. Architecture and feature specs stay in [`PLAN.md`](./P
 | APK tools 2 (inspect + compare) | Done | M29 (#47); M31 (#49); universal merge M35 (#56) |
 | Mirrors / proxy | Done | M30 #48 |
 | Freeze/hibernate, dual-user, tablet | Done | M36 freeze (#58); M53–**M58** dual-user; **M59** polish; **M65** tablet/foldable rail + Apps list-detail |
-| Publishing / F-Droid + Izzy | Closed for now | Izzy [repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948); F-Droid !58920 closed (3‑month rule). Ship via GitHub + Obtainium; F-Droid refile ≈ Feb 2026. Play skipped (US$25) |
+| Publishing / F-Droid + Izzy | Closed for now | Izzy [repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948); F-Droid !58920 closed (3‑month rule). Ship via GitHub + Obtainium; F-Droid refile on/after **2027-02-08**. Play skipped (US$25) |
 | HyperOS M1–M8 checklist sweep | Optional / low priority | Older acceptance lists; **M59** short checklist in prompt only — not a gate. Run ad hoc if something regresses |
 | Device diagnostics (battery / netstats / top) | Done (M60 #111) | Shizuku-only pretty cards; observe adbcaptain commands, no AGPL copy |
 | GitLab / Codeberg release sources | Done (M61) | Same Stable/Pre-release + APK heuristic as GitHub |
