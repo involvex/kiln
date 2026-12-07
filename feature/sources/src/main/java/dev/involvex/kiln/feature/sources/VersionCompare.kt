@@ -12,15 +12,22 @@ fun isRemoteNewer(installedCode: Long, installedName: String?, remoteCode: Long,
 }
 
 /**
- * GitHub tags are not Android versionCodes. Prefer dotted version-name compare when both
- * sides look like `1.2.3` / `v158.0.8127.42`; otherwise fall back to [isRemoteNewer].
+ * Prefer dotted version-name compare when both sides look like `1.2.3` / `v158.0.8127.42`;
+ * otherwise fall back to [isRemoteNewer].
+ *
+ * Used for GitHub tags (not Android versionCodes) and for F-Droid signature-mismatch rows
+ * where versionCodes are not comparable across build pipelines / signing keys.
  */
-fun isGitHubRemoteNewer(installedCode: Long, installedName: String?, remoteCode: Long, remoteName: String?): Boolean {
+fun isRemoteNewerPreferringVersionName(installedCode: Long, installedName: String?, remoteCode: Long, remoteName: String?): Boolean {
     if (hasDottedVersion(installedName) && hasDottedVersion(remoteName)) {
         return compareVersionNames(remoteName, installedName) > 0
     }
     return isRemoteNewer(installedCode, installedName, remoteCode, remoteName)
 }
+
+/** GitHub tags are not Android versionCodes — see [isRemoteNewerPreferringVersionName]. */
+fun isGitHubRemoteNewer(installedCode: Long, installedName: String?, remoteCode: Long, remoteName: String?): Boolean =
+    isRemoteNewerPreferringVersionName(installedCode, installedName, remoteCode, remoteName)
 
 fun hasDottedVersion(raw: String?): Boolean {
     if (raw.isNullOrBlank()) return false

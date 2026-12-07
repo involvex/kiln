@@ -20,6 +20,7 @@ import dev.involvex.kiln.core.model.UpdateCheckProgress
 import dev.involvex.kiln.core.model.UpdateCheckResult
 import dev.involvex.kiln.core.model.WatchlistEntry
 import dev.involvex.kiln.core.model.WatchlistRepository
+import dev.involvex.kiln.core.model.WidgetUpdateCount
 import dev.involvex.kiln.core.model.displayLabel
 import dev.involvex.kiln.core.model.parseGitHubReleaseChannel
 import dev.involvex.kiln.core.model.parseReleaseForge
@@ -101,15 +102,20 @@ class DefaultAppUpdateRepository @Inject constructor(
         watchOnly: Boolean,
         includeGitHub: Boolean,
     ) {
-        val fromIndex = findFdroidUpdate(
-            app.packageName,
-            app.sourceId,
-            local.versionCode,
-            local.versionName,
-            local.signerSha256,
-            repos,
-            watchOnly = watchOnly,
-        )
+        // Forge-linked apps must not pick F-Droid index rows (different signer / versionCode scale).
+        val fromIndex = if (isForgeLinked(app)) {
+            null
+        } else {
+            findFdroidUpdate(
+                app.packageName,
+                app.sourceId,
+                local.versionCode,
+                local.versionName,
+                local.signerSha256,
+                repos,
+                watchOnly = watchOnly,
+            )
+        }
         val ownerRepo = app.githubOwnerRepo
         val fromGitHub = if (includeGitHub && ownerRepo != null) {
             findGitHubUpdate(
@@ -155,7 +161,8 @@ class DefaultAppUpdateRepository @Inject constructor(
             UpdateCheckResult(
                 reposSynced = ok,
                 reposFailed = fail,
-                updatesFound = updatesState.value.size,
+                // Match Apps Updates filter / widget: exclude watch-only (uninstalled) rows.
+                updatesFound = WidgetUpdateCount.count(updatesState.value),
             ),
         )
     }
@@ -338,7 +345,8 @@ class DefaultAppUpdateRepository @Inject constructor(
             return Result.failure("forge_nightly_unsupported")
         }
         managedAppDao.upsert(existing.copy(githubChannel = channel.name))
-        refreshUpdates()
+        // Channel change needs a live forge probe; local index refresh alone drops GitHub badges.
+        recomputeUpdates(includeGitHub = true)
         return Result.success(Unit)
     }
 
@@ -408,11 +416,20 @@ class DefaultAppUpdateRepository @Inject constructor(
                 .thenByDescending { it.versionCode },
         )
         val latest = ordered.first()
-        if (!isRemoteNewer(installedCode, installedName, latest.versionCode, latest.versionName)) {
-            return null
-        }
         val indexSigners = latest.signerSha256Csv.split(',').filter { it.isNotBlank() }
         val (matches, confidence) = fdroidMatch(watchOnly, indexSigners, installedSigners)
+        val newer = if (!matches && !watchOnly) {
+            // Cross-signer versionCodes are not comparable across build pipelines.
+            isRemoteNewerPreferringVersionName(
+                installedCode,
+                installedName,
+                latest.versionCode,
+                latest.versionName,
+            )
+        } else {
+            isRemoteNewer(installedCode, installedName, latest.versionCode, latest.versionName)
+        }
+        if (!newer) return null
         val repoAddress = repos[latest.repoId]?.address
         val downloadUrl = repoAddress?.let { FdroidApkUrl.build(it, latest.apkName) }
         return AppUpdateInfo(
@@ -446,6 +463,13 @@ class DefaultAppUpdateRepository @Inject constructor(
             else -> MatchConfidence.WARNING
         }
         return matches to confidence
+    }
+
+    /** True when the managed row is pinned to GitHub / GitLab / Codeberg (not an F-Droid repo id). */
+    private fun isForgeLinked(app: ManagedAppEntity): Boolean {
+        if (!app.githubOwnerRepo.isNullOrBlank()) return true
+        val id = app.sourceId
+        return id.startsWith("github:") || id.startsWith("gitlab:") || id.startsWith("codeberg:")
     }
 
     private suspend fun findGitHubUpdate(
