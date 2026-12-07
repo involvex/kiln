@@ -7,9 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.17] — 2026-12-07
+
 ### Fixed
 
 - Watch-only GitHub/GitLab/Codeberg sources on the STABLE channel now fall back to pre-releases when update check finds no stable APK (matches Discover lookup behavior)
+
+### Added
+
+- add Kiln-first-party UNSAFE debloat catalog
+
+### Fixed
+
+- stop false F-Droid updates and align update count
+- watch-only STABLE forge checks use pre-release fallback
+
+### Changed
+
+- Version **0.2.17** (versionCode 21)
 
 ## [0.2.17] — 2026-12-05
 
