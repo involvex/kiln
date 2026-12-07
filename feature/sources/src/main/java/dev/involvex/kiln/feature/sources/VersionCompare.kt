@@ -18,12 +18,7 @@ fun isRemoteNewer(installedCode: Long, installedName: String?, remoteCode: Long,
  * Used for GitHub tags (not Android versionCodes) and for F-Droid signature-mismatch rows
  * where versionCodes are not comparable across build pipelines / signing keys.
  */
-fun isRemoteNewerPreferringVersionName(
-    installedCode: Long,
-    installedName: String?,
-    remoteCode: Long,
-    remoteName: String?,
-): Boolean {
+fun isRemoteNewerPreferringVersionName(installedCode: Long, installedName: String?, remoteCode: Long, remoteName: String?): Boolean {
     if (hasDottedVersion(installedName) && hasDottedVersion(remoteName)) {
         return compareVersionNames(remoteName, installedName) > 0
     }
