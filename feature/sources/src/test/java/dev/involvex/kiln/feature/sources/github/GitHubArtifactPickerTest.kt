@@ -66,4 +66,66 @@ class GitHubArtifactPickerTest {
         )
         assertNull(GitHubArtifactPicker.pick(runs, artifacts))
     }
+
+    @Test
+    fun `prefers aarch64 artifact for arm64 device over list order`() {
+        val runs = listOf(GitHubWorkflowRunDto(id = 5, runNumber = 16459, conclusion = "success"))
+        val artifacts = mapOf(
+            5L to listOf(
+                GitHubArtifactDto(
+                    id = 1,
+                    name = "rustdesk-1.5.4-x86_64.apk",
+                    sizeInBytes = 10,
+                    archiveDownloadUrl = "https://api.github.com/a/1/zip",
+                ),
+                GitHubArtifactDto(
+                    id = 2,
+                    name = "rustdesk-1.5.4-universal.apk",
+                    sizeInBytes = 70,
+                    archiveDownloadUrl = "https://api.github.com/a/2/zip",
+                ),
+                GitHubArtifactDto(
+                    id = 3,
+                    name = "rustdesk-1.5.4-aarch64.apk",
+                    sizeInBytes = 28,
+                    archiveDownloadUrl = "https://api.github.com/a/3/zip",
+                ),
+            ),
+        )
+        val pick = GitHubArtifactPicker.pick(
+            runs = runs,
+            artifactsByRunId = artifacts,
+            preferredAbis = listOf("arm64-v8a", "armeabi-v7a"),
+        )
+        assertEquals(3L, pick?.artifactId)
+        assertEquals("rustdesk-1.5.4-aarch64.apk", pick?.artifactName)
+        assertEquals("nightly-16459", pick?.versionLabel)
+    }
+
+    @Test
+    fun `prefers universal artifact when no device abi match`() {
+        val runs = listOf(GitHubWorkflowRunDto(id = 6, runNumber = 2, conclusion = "success"))
+        val artifacts = mapOf(
+            6L to listOf(
+                GitHubArtifactDto(
+                    id = 1,
+                    name = "rustdesk-1.5.4-x86_64.apk",
+                    sizeInBytes = 10,
+                    archiveDownloadUrl = "https://api.github.com/a/1/zip",
+                ),
+                GitHubArtifactDto(
+                    id = 2,
+                    name = "rustdesk-1.5.4-universal.apk",
+                    sizeInBytes = 70,
+                    archiveDownloadUrl = "https://api.github.com/a/2/zip",
+                ),
+            ),
+        )
+        val pick = GitHubArtifactPicker.pick(
+            runs = runs,
+            artifactsByRunId = artifacts,
+            preferredAbis = listOf("arm64-v8a"),
+        )
+        assertEquals("rustdesk-1.5.4-universal.apk", pick?.artifactName)
+    }
 }
