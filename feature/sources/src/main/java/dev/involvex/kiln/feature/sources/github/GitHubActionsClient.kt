@@ -1,5 +1,7 @@
 package dev.involvex.kiln.feature.sources.github
 
+import android.os.Build
+import dev.involvex.kiln.core.common.ApkAbiPreference
 import dev.involvex.kiln.core.common.Result
 import dev.involvex.kiln.core.network.KilnHttpClient
 import javax.inject.Inject
@@ -45,7 +47,7 @@ data class GitHubArtifactPick(
 
 /**
  * Picks the newest successful Actions run that has a non-expired artifact matching [artifactNameRegex]
- * (falls back to the first non-expired artifact when none match the regex).
+ * (falls back to all non-expired artifacts when none match the regex), preferring device ABI.
  */
 object GitHubArtifactPicker {
     val DEFAULT_ARTIFACT_NAME_REGEX: Regex = Regex("(?i).*(apk|nightly|release).*")
@@ -54,15 +56,20 @@ object GitHubArtifactPicker {
         runs: List<GitHubWorkflowRunDto>,
         artifactsByRunId: Map<Long, List<GitHubArtifactDto>>,
         artifactNameRegex: Regex = DEFAULT_ARTIFACT_NAME_REGEX,
-    ): GitHubArtifactPick? {
-        for (run in runs.filter { it.conclusion.equals("success", ignoreCase = true) }) {
+        preferredAbis: List<String> = emptyList(),
+    ): GitHubArtifactPick? = runs
+        .filter { it.conclusion.equals("success", ignoreCase = true) }
+        .firstNotNullOfOrNull { run ->
             val artifacts = artifactsByRunId[run.id].orEmpty().filter { !it.expired }
-            if (artifacts.isEmpty()) continue
-            val matched = artifacts.firstOrNull { artifactNameRegex.containsMatchIn(it.name) }
-                ?: artifacts.first()
+            if (artifacts.isEmpty()) return@firstNotNullOfOrNull null
+            val regexHits = artifacts.filter { artifactNameRegex.containsMatchIn(it.name) }
+            val candidates = regexHits.ifEmpty { artifacts }
+            val matched =
+                ApkAbiPreference.prefer(candidates, preferredAbis) { it.name }
+                    ?: return@firstNotNullOfOrNull null
             val label = "nightly-${run.runNumber}".takeIf { run.runNumber > 0 }
                 ?: "nightly-${run.id}"
-            return GitHubArtifactPick(
+            GitHubArtifactPick(
                 artifactId = matched.id,
                 artifactName = matched.name,
                 downloadUrl = matched.archiveDownloadUrl,
@@ -71,8 +78,6 @@ object GitHubArtifactPicker {
                 versionLabel = label,
             )
         }
-        return null
-    }
 }
 
 @Singleton
@@ -85,6 +90,7 @@ class GitHubActionsClient @Inject constructor(private val http: KilnHttpClient, 
     suspend fun latestMatchingArtifact(
         ownerRepo: String,
         artifactNameRegex: Regex = GitHubArtifactPicker.DEFAULT_ARTIFACT_NAME_REGEX,
+        preferredAbis: List<String> = Build.SUPPORTED_ABIS.toList(),
     ): Result<GitHubArtifactPick> {
         val headers = authHeaders() ?: return Result.failure("github_pat_required")
         val runs = when (val loaded = loadSuccessfulRuns(ownerRepo, headers)) {
@@ -92,7 +98,7 @@ class GitHubActionsClient @Inject constructor(private val http: KilnHttpClient, 
             is Result.Success -> loaded.value
         }
         val artifactsByRun = loadArtifactsForRuns(ownerRepo, runs, headers)
-        val pick = GitHubArtifactPicker.pick(runs, artifactsByRun, artifactNameRegex)
+        val pick = GitHubArtifactPicker.pick(runs, artifactsByRun, artifactNameRegex, preferredAbis)
             ?: return Result.failure("no_matching_github_artifact")
         return Result.success(pick)
     }

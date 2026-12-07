@@ -84,4 +84,30 @@ class InstallVariantSelectionTest {
             ),
         )
     }
+
+    @Test
+    fun `rustdesk aarch64 preferred for arm64 device over x86_64 list order`() {
+        val assets = listOf(
+            "rustdesk-1.5.4-x86_64-signed.apk",
+            "rustdesk-1.5.4-armv7-signed.apk",
+            "rustdesk-1.5.4-universal-signed.apk",
+            "rustdesk-1.5.4-aarch64-signed.apk",
+        )
+        assertEquals(
+            "rustdesk-1.5.4-aarch64-signed.apk",
+            InstallVariantSelection.pickAssetName(
+                assets,
+                deviceAbis = listOf("arm64-v8a", "armeabi-v7a"),
+                abiChoice = InstallVariantSelection.ABI_AUTO,
+            ),
+        )
+        assertEquals(
+            "rustdesk-1.5.4-universal-signed.apk",
+            InstallVariantSelection.pickAssetName(
+                assets,
+                deviceAbis = listOf("arm64-v8a"),
+                abiChoice = InstallVariantSelection.ABI_UNIVERSAL,
+            ),
+        )
+    }
 }

@@ -57,4 +57,26 @@ class ArtifactZipExtractorTest {
             ),
         )
     }
+
+    @Test
+    fun `prefers aarch64 apk over x86_64 for arm64 device`() {
+        val zip = File(temp, "multi.zip")
+        ZipOutputStream(zip.outputStream()).use { zos ->
+            zos.putNextEntry(ZipEntry("rustdesk-x86_64-signed.apk"))
+            zos.write(byteArrayOf(0x01, 0x02))
+            zos.closeEntry()
+            zos.putNextEntry(ZipEntry("rustdesk-aarch64-signed.apk"))
+            zos.write(byteArrayOf(0x50, 0x4B, 0x03))
+            zos.closeEntry()
+        }
+        val out = File(temp, "picked.apk")
+        val result = ArtifactZipExtractor.extractMatchingApk(
+            zipFile = zip,
+            targetApk = out,
+            apkRegex = Regex(".*\\.apk$"),
+            preferredAbis = listOf("arm64-v8a"),
+        )
+        assertTrue(result is Result.Success)
+        assertEquals(3, out.length())
+    }
 }

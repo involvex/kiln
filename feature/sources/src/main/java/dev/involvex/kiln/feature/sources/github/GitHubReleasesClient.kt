@@ -1,6 +1,7 @@
 package dev.involvex.kiln.feature.sources.github
 
 import android.os.Build
+import dev.involvex.kiln.core.common.ApkAbiPreference
 import dev.involvex.kiln.core.common.Result
 import dev.involvex.kiln.core.model.GitHubReleaseChannel
 import dev.involvex.kiln.core.network.KilnHttpClient
@@ -86,17 +87,11 @@ object GitHubReleasePicker {
     }
 
     /**
-     * Among assets matching the regex, prefer a name that contains the device ABI
-     * (e.g. arm64-v8a before armeabi-v7a). Falls back to the first match.
+     * Among assets matching the regex, prefer device ABI (incl. aarch64/armv7 aliases),
+     * then universal, then the first match.
      */
-    fun preferAbiAsset(assets: List<GitHubAssetDto>, preferredAbis: List<String>): GitHubAssetDto? {
-        if (assets.isEmpty()) return null
-        for (abi in preferredAbis) {
-            if (abi.isBlank()) continue
-            assets.firstOrNull { it.name.contains(abi, ignoreCase = true) }?.let { return it }
-        }
-        return assets.first()
-    }
+    fun preferAbiAsset(assets: List<GitHubAssetDto>, preferredAbis: List<String>): GitHubAssetDto? =
+        ApkAbiPreference.prefer(assets, preferredAbis) { it.name }
 }
 
 @Singleton

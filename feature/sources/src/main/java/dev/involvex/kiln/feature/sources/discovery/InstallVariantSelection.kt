@@ -1,5 +1,6 @@
 package dev.involvex.kiln.feature.sources.discovery
 
+import dev.involvex.kiln.core.common.ApkAbiPreference
 import dev.involvex.kiln.core.common.Result
 import dev.involvex.kiln.core.model.ReleaseForge
 
@@ -11,7 +12,7 @@ object InstallVariantSelection {
     const val ABI_AUTO = "auto"
     const val ABI_UNIVERSAL = "universal"
 
-    val KNOWN_ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+    val KNOWN_ABIS = ApkAbiPreference.KNOWN_ABIS
 
     fun parseNativeCodesCsv(csv: String?): List<String> = csv.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
@@ -45,7 +46,7 @@ object InstallVariantSelection {
         return found.toList()
     }
 
-    fun abiFromAssetName(name: String): String? = KNOWN_ABIS.firstOrNull { name.contains(it, ignoreCase = true) }
+    fun abiFromAssetName(name: String): String? = ApkAbiPreference.abiFromAssetName(name)
 
     fun isNightlyLabel(tagName: String, releaseName: String?): Boolean {
         val hay = "$tagName ${releaseName.orEmpty()}"
@@ -82,16 +83,12 @@ object InstallVariantSelection {
     fun pickAssetName(assetNames: List<String>, deviceAbis: List<String>, abiChoice: String): String? {
         if (assetNames.isEmpty()) return null
         return when (abiChoice) {
-            ABI_AUTO -> {
-                for (abi in deviceAbis) {
-                    assetNames.firstOrNull { it.contains(abi, ignoreCase = true) }?.let { return it }
-                }
-                assetNames.firstOrNull { abiFromAssetName(it) == null } ?: assetNames.first()
-            }
+            ABI_AUTO -> ApkAbiPreference.preferName(assetNames, deviceAbis)
 
-            ABI_UNIVERSAL -> assetNames.firstOrNull { abiFromAssetName(it) == null } ?: assetNames.first()
+            ABI_UNIVERSAL ->
+                assetNames.firstOrNull { ApkAbiPreference.looksUniversal(it) } ?: assetNames.first()
 
-            else -> assetNames.firstOrNull { it.contains(abiChoice, ignoreCase = true) }
+            else -> assetNames.firstOrNull { ApkAbiPreference.nameMatchesAbi(it, abiChoice) }
                 ?: assetNames.firstOrNull()
         }
     }

@@ -93,7 +93,7 @@ class DefaultAppUpdateRepositoryRefreshTest {
             gitHubReleasesClient.latestMatchingRelease(any(), any(), any())
         }
         coVerify(exactly = 0) {
-            gitHubActionsClient.latestMatchingArtifact(any())
+            gitHubActionsClient.latestMatchingArtifact(any(), any(), any())
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.involvex.kiln.feature.sources
 
+import android.os.Build
 import dev.involvex.kiln.core.common.Result
 import dev.involvex.kiln.core.common.fingerprintsEqual
 import dev.involvex.kiln.core.database.IndexDao
@@ -573,7 +574,12 @@ class DefaultAppUpdateRepository @Inject constructor(
             Timber.d("GitHub nightly skipped for %s: PAT required", packageName)
             return null
         }
-        return when (val result = gitHubActionsClient.latestMatchingArtifact(ownerRepo)) {
+        return when (
+            val result = gitHubActionsClient.latestMatchingArtifact(
+                ownerRepo = ownerRepo,
+                preferredAbis = Build.SUPPORTED_ABIS.toList(),
+            )
+        ) {
             is Result.Failure -> {
                 Timber.d("GitHub Actions check failed for %s: %s", packageName, result.message)
                 null

@@ -99,7 +99,14 @@ class InstallWorker @AssistedInject constructor(
                 val regex = runCatching {
                     Regex(job.apkAssetRegex ?: ".*\\.apk$")
                 }.getOrElse { Regex(".*\\.apk$") }
-                when (val extracted = ArtifactZipExtractor.extractMatchingApk(zipFile, apkFile, regex)) {
+                when (
+                    val extracted = ArtifactZipExtractor.extractMatchingApk(
+                        zipFile = zipFile,
+                        targetApk = apkFile,
+                        apkRegex = regex,
+                        preferredAbis = Build.SUPPORTED_ABIS.toList(),
+                    )
+                ) {
                     is KilnResult.Failure -> {
                         zipFile.delete()
                         mark(jobId, InstallJobStatus.FAILED, 100, extracted.message, null)

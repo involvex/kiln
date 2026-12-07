@@ -88,13 +88,23 @@ class GitHubReleasePickerTest {
     }
 
     @Test
-    fun `preferAbiAsset falls back to first match`() {
+    fun `preferAbiAsset falls back to universal then first match`() {
         val assets = listOf(
             GitHubAssetDto("app-universal.apk", "https://example.com/u.apk", 1),
             GitHubAssetDto("app-x86.apk", "https://example.com/x86.apk", 2),
         )
         val chosen = GitHubReleasePicker.preferAbiAsset(assets, listOf("arm64-v8a"))
         assertEquals("app-universal.apk", chosen?.name)
+    }
+
+    @Test
+    fun `preferAbiAsset maps aarch64 for arm64 device`() {
+        val assets = listOf(
+            GitHubAssetDto("rustdesk-1.5.4-x86_64-signed.apk", "https://example.com/x86.apk", 1),
+            GitHubAssetDto("rustdesk-1.5.4-aarch64-signed.apk", "https://example.com/arm.apk", 2),
+        )
+        val chosen = GitHubReleasePicker.preferAbiAsset(assets, listOf("arm64-v8a"))
+        assertEquals("rustdesk-1.5.4-aarch64-signed.apk", chosen?.name)
     }
 
     @Test
