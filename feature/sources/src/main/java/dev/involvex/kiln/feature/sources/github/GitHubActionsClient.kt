@@ -57,17 +57,19 @@ object GitHubArtifactPicker {
         artifactsByRunId: Map<Long, List<GitHubArtifactDto>>,
         artifactNameRegex: Regex = DEFAULT_ARTIFACT_NAME_REGEX,
         preferredAbis: List<String> = emptyList(),
-    ): GitHubArtifactPick? {
-        for (run in runs.filter { it.conclusion.equals("success", ignoreCase = true) }) {
+    ): GitHubArtifactPick? = runs
+        .filter { it.conclusion.equals("success", ignoreCase = true) }
+        .firstNotNullOfOrNull { run ->
             val artifacts = artifactsByRunId[run.id].orEmpty().filter { !it.expired }
-            if (artifacts.isEmpty()) continue
+            if (artifacts.isEmpty()) return@firstNotNullOfOrNull null
             val regexHits = artifacts.filter { artifactNameRegex.containsMatchIn(it.name) }
             val candidates = regexHits.ifEmpty { artifacts }
-            val matched = ApkAbiPreference.prefer(candidates, preferredAbis) { it.name }
-                ?: continue
+            val matched =
+                ApkAbiPreference.prefer(candidates, preferredAbis) { it.name }
+                    ?: return@firstNotNullOfOrNull null
             val label = "nightly-${run.runNumber}".takeIf { run.runNumber > 0 }
                 ?: "nightly-${run.id}"
-            return GitHubArtifactPick(
+            GitHubArtifactPick(
                 artifactId = matched.id,
                 artifactName = matched.name,
                 downloadUrl = matched.archiveDownloadUrl,
@@ -76,8 +78,6 @@ object GitHubArtifactPicker {
                 versionLabel = label,
             )
         }
-        return null
-    }
 }
 
 @Singleton
