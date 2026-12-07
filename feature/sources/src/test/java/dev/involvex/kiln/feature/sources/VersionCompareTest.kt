@@ -59,4 +59,31 @@ class VersionCompareTest {
         assertTrue(isGitHubRemoteNewer(10, null, 11, "v2.0"))
         assertFalse(isGitHubRemoteNewer(11, null, 10, "v2.0"))
     }
+
+    @Test
+    fun `preferring version name rejects older dotted name despite higher versionCode`() {
+        // RustDesk-style: F-Droid 1.5.3 encoded code vs installed GitHub 1.5.4 with smaller code.
+        assertFalse(
+            isRemoteNewerPreferringVersionName(
+                installedCode = 12_345L,
+                installedName = "1.5.4",
+                remoteCode = 105_030_002L,
+                remoteName = "1.5.3",
+            ),
+        )
+        assertTrue(
+            isRemoteNewerPreferringVersionName(
+                installedCode = 12_345L,
+                installedName = "1.5.3",
+                remoteCode = 105_040_002L,
+                remoteName = "1.5.4",
+            ),
+        )
+    }
+
+    @Test
+    fun `preferring version name falls back to versionCode when names not dotted`() {
+        assertTrue(isRemoteNewerPreferringVersionName(10, "nightly-10", 11, "nightly-11"))
+        assertFalse(isRemoteNewerPreferringVersionName(11, "nightly-11", 10, "nightly-10"))
+    }
 }

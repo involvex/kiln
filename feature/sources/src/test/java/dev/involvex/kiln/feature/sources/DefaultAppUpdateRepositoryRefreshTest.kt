@@ -2,13 +2,16 @@ package dev.involvex.kiln.feature.sources
 
 import dev.involvex.kiln.core.common.Result
 import dev.involvex.kiln.core.database.IndexDao
+import dev.involvex.kiln.core.database.IndexedReleaseEntity
 import dev.involvex.kiln.core.database.ManagedAppDao
 import dev.involvex.kiln.core.database.ManagedAppEntity
 import dev.involvex.kiln.core.database.RepoDao
+import dev.involvex.kiln.core.database.RepoEntity
 import dev.involvex.kiln.core.model.GitHubReleaseChannel
 import dev.involvex.kiln.core.model.InstalledAppMatchInput
 import dev.involvex.kiln.core.model.InstalledAppsReader
 import dev.involvex.kiln.core.model.MatchConfidence
+import dev.involvex.kiln.core.model.SourceKind
 import dev.involvex.kiln.feature.sources.fdroid.FDroidRepoSync
 import dev.involvex.kiln.feature.sources.github.GitHubActionsClient
 import dev.involvex.kiln.feature.sources.github.GitHubReleasePick
@@ -229,7 +232,204 @@ class DefaultAppUpdateRepositoryRefreshTest {
         }
     }
 
+    @Test
+    fun forgeLinked_skipsFdroidIndexEvenWhenVersionCodeHigher() = runBlocking {
+        coEvery { indexDao.releasesFor(PKG) } returns listOf(
+            IndexedReleaseEntity(
+                packageName = PKG,
+                repoId = "fdroid",
+                versionName = "1.5.3",
+                versionCode = 105_030_002L,
+                apkName = "app.apk",
+                apkSha256 = null,
+                sizeBytes = 1L,
+                signerSha256Csv = "aa".repeat(32),
+            ),
+        )
+        coEvery { repoDao.getAll() } returns listOf(fdroidRepo())
+        coEvery { installedAppsReader.userApps() } returns listOf(
+            InstalledAppMatchInput(
+                packageName = PKG,
+                label = "App",
+                versionName = "1.5.4",
+                versionCode = 12_345L,
+                signerSha256 = listOf("bb".repeat(32)),
+            ),
+        )
+        every { gitHubTokenStore.getToken() } returns null
+        coEvery {
+            gitHubReleasesClient.latestMatchingRelease(any(), any(), any())
+        } returns Result.failure("no_release")
+
+        val result = repository.checkForUpdates()
+        assertTrue(result is Result.Success)
+        assertEquals(0, (result as Result.Success).value.updatesFound)
+        assertTrue(repository.updates().first().isEmpty())
+    }
+
+    @Test
+    fun fdroidPreferred_signatureMismatch_olderDottedName_notAnUpdate() = runBlocking {
+        coEvery { managedAppDao.getAll() } returns listOf(
+            ManagedAppEntity(
+                packageName = PKG,
+                sourceId = "fdroid",
+                confidence = "WARNING",
+                pinned = true,
+                ignoreUpdates = false,
+                githubOwnerRepo = null,
+                githubAssetRegex = null,
+                githubChannel = "STABLE",
+            ),
+        )
+        coEvery { indexDao.releasesFor(PKG) } returns listOf(
+            IndexedReleaseEntity(
+                packageName = PKG,
+                repoId = "fdroid",
+                versionName = "1.5.3",
+                versionCode = 105_030_002L,
+                apkName = "app.apk",
+                apkSha256 = null,
+                sizeBytes = 1L,
+                signerSha256Csv = "aa".repeat(32),
+            ),
+        )
+        coEvery { repoDao.getAll() } returns listOf(fdroidRepo())
+        coEvery { installedAppsReader.userApps() } returns listOf(
+            InstalledAppMatchInput(
+                packageName = PKG,
+                label = "App",
+                versionName = "1.5.4",
+                versionCode = 12_345L,
+                signerSha256 = listOf("bb".repeat(32)),
+            ),
+        )
+
+        repository.refreshUpdates()
+        assertTrue(repository.updates().first().isEmpty())
+    }
+
+    @Test
+    fun checkForUpdates_excludesWatchOnlyFromUpdatesFound() = runBlocking {
+        coEvery { managedAppDao.getAll() } returns listOf(
+            ManagedAppEntity(
+                packageName = PKG,
+                sourceId = "github:owner/repo",
+                confidence = "MEDIUM",
+                pinned = true,
+                ignoreUpdates = false,
+                githubOwnerRepo = "owner/repo",
+                githubAssetRegex = ".*\\.apk$",
+                githubChannel = "STABLE",
+            ),
+            ManagedAppEntity(
+                packageName = WATCH_PKG,
+                sourceId = "github:owner/watched",
+                confidence = "MEDIUM",
+                pinned = true,
+                ignoreUpdates = false,
+                githubOwnerRepo = "owner/watched",
+                githubAssetRegex = ".*\\.apk$",
+                githubChannel = "STABLE",
+                watchOnly = true,
+            ),
+        )
+        coEvery { installedAppsReader.userApps() } returns listOf(
+            InstalledAppMatchInput(
+                packageName = PKG,
+                label = "App",
+                versionName = "1.0",
+                versionCode = 1L,
+                signerSha256 = emptyList(),
+            ),
+        )
+        coEvery {
+            gitHubReleasesClient.latestMatchingRelease("owner/repo", any(), any())
+        } returns Result.success(
+            GitHubReleasePick(
+                tagName = "v2.0",
+                assetName = "app.apk",
+                downloadUrl = "https://example.com/app.apk",
+                sizeBytes = 10L,
+                releaseNotes = null,
+            ),
+        )
+        coEvery {
+            gitHubReleasesClient.latestMatchingRelease(
+                "owner/watched",
+                any(),
+                any(),
+                fallbackToPreRelease = true,
+            )
+        } returns Result.success(
+            GitHubReleasePick(
+                tagName = "v9.0",
+                assetName = "w.apk",
+                downloadUrl = "https://example.com/w.apk",
+                sizeBytes = 10L,
+                releaseNotes = null,
+            ),
+        )
+
+        val result = repository.checkForUpdates()
+        assertTrue(result is Result.Success)
+        val summary = (result as Result.Success).value
+        assertEquals(2, repository.updates().first().size)
+        assertEquals(1, summary.updatesFound)
+    }
+
+    @Test
+    fun setGitHubChannel_probesGitHubImmediately() = runBlocking {
+        val existing = ManagedAppEntity(
+            packageName = PKG,
+            sourceId = "github:owner/repo",
+            confidence = "MEDIUM",
+            pinned = true,
+            ignoreUpdates = false,
+            githubOwnerRepo = "owner/repo",
+            githubAssetRegex = ".*\\.apk$",
+            githubChannel = "STABLE",
+        )
+        coEvery { managedAppDao.get(PKG) } returns existing
+        coEvery { managedAppDao.getAll() } returns listOf(
+            existing.copy(githubChannel = GitHubReleaseChannel.PRE_RELEASE.name),
+        )
+        every { gitHubTokenStore.getToken() } returns "token"
+        coEvery {
+            gitHubReleasesClient.latestMatchingRelease(any(), any(), any())
+        } returns Result.success(
+            GitHubReleasePick(
+                tagName = "v2.0-rc1",
+                assetName = "app.apk",
+                downloadUrl = "https://example.com/app.apk",
+                sizeBytes = 10L,
+                releaseNotes = null,
+            ),
+        )
+
+        val result = repository.setGitHubChannel(PKG, GitHubReleaseChannel.PRE_RELEASE)
+        assertTrue(result is Result.Success)
+        coVerify(atLeast = 1) {
+            gitHubReleasesClient.latestMatchingRelease(
+                "owner/repo",
+                any(),
+                GitHubReleaseChannel.PRE_RELEASE,
+            )
+        }
+    }
+
     companion object {
         private const val PKG = "com.example.app"
+        private const val WATCH_PKG = "com.example.watched"
+
+        private fun fdroidRepo() = RepoEntity(
+            id = "fdroid",
+            name = "F-Droid",
+            address = "https://f-droid.org/repo",
+            fingerprint = "00",
+            kind = SourceKind.FDROID.name,
+            enabled = true,
+            lastSyncedAtEpochMs = null,
+            priority = 0,
+        )
     }
 }
