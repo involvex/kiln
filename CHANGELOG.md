@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.18] — 2026-12-09
+
+### Fixed
+
+- satisfy detekt LoopWithTooManyJumpStatements in artifact picker
+- prefer device ABI then universal for GitHub APKs
+
+### Changed
+
+- Version **0.2.18** (versionCode 22)
+
 ## [0.2.17] — 2026-12-07
 
 ### Fixed

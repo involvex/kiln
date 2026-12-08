@@ -2,7 +2,7 @@
 
 Living milestone tracker. Architecture and feature specs stay in [`PLAN.md`](./PLAN.md). Agent rules: [`../AGENTS.md`](../AGENTS.md).
 
-**Current status:** App version **0.2.17** (code 20), tag `v0.2.17`. **M71** Kiln-first-party UNSAFE debloat catalog shipped. **M69** F-Droid kit ready (submit on/after **2027-02-08**). Next Now: F-Droid fdroiddata MR. Store: GitHub Releases + Obtainium. IzzyOnDroid declined ([repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948)); F-Droid [!58920](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/58920) closed (age / uniqueness / template).
+**Current status:** App version **0.2.17** (code 20), tag `v0.2.18`. **M71** Kiln-first-party UNSAFE debloat catalog shipped. **M69** F-Droid kit ready (submit on/after **2027-02-08**). Next Now: F-Droid fdroiddata MR. Store: GitHub Releases + Obtainium. IzzyOnDroid declined ([repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948)); F-Droid [!58920](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/58920) closed (age / uniqueness / template).
 
 **License:** Apache-2.0 · **Package:** `dev.involvex.kiln`
 
