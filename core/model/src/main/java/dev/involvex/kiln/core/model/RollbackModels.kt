@@ -32,6 +32,12 @@ interface ApkRollbackCache {
 
     /** Drop older APKs so each package keeps at most [keep] newest versionCodes. */
     suspend fun retrimAll(keep: Int)
+
+    /** Total size of stored rollback APKs (and meta siblings are not counted). */
+    suspend fun totalBytes(): Long
+
+    /** Delete every rollback APK and meta file. Returns bytes freed. */
+    suspend fun clearAll(): Long
 }
 
 /**

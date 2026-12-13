@@ -203,6 +203,8 @@ class InstallWorker @AssistedInject constructor(
                             apkAbsolutePath = baseApk.absolutePath,
                         )
                     }
+                    // Rollback already copied; drop download cache so installs do not accumulate GiB.
+                    cleanupApks(apkFiles)
                     Result.success()
                 }
             }

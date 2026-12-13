@@ -1,8 +1,8 @@
-package dev.involvex.kiln.feature.maintenance
+package dev.involvex.kiln.core.common
 
 import java.io.File
 
-/** Pure helpers for deleting cache directory trees; unit-tested without Android. */
+/** Pure helpers for measuring and deleting cache directory trees; unit-tested without Android. */
 object CacheDirJanitor {
     /**
      * Deletes files (not directories) under [dir] whose lastModified is older than
@@ -21,6 +21,18 @@ object CacheDirJanitor {
             }
         }
         return freed
+    }
+
+    /** Sum of file lengths under [dir] (recursive). Returns 0 when [dir] is missing. */
+    fun measure(dir: File): Long {
+        if (!dir.isDirectory) return 0L
+        var total = 0L
+        dir.walkTopDown().forEach { file ->
+            if (file.isFile) {
+                total += file.length()
+            }
+        }
+        return total
     }
 
     /** Deletes all files under [dir] recursively; keeps the root directory. Returns bytes freed. */

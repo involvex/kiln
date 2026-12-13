@@ -2,6 +2,7 @@ package dev.involvex.kiln.feature.installer.rollback
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.involvex.kiln.core.common.CacheDirJanitor
 import dev.involvex.kiln.core.common.IoDispatcher
 import dev.involvex.kiln.core.model.ApkDownloadJanitor
 import java.io.File
@@ -17,18 +18,7 @@ class DefaultApkDownloadJanitor @Inject constructor(
 ) : ApkDownloadJanitor {
     override suspend fun pruneOlderThan(maxAgeMs: Long, nowEpochMs: Long): Long = withContext(ioDispatcher) {
         val dir = File(context.cacheDir, DOWNLOAD_DIR)
-        if (!dir.isDirectory) return@withContext 0L
-        val cutoff = nowEpochMs - maxAgeMs
-        var freed = 0L
-        dir.listFiles()?.forEach { file ->
-            if (file.isFile && file.lastModified() < cutoff) {
-                val size = file.length()
-                if (file.delete()) {
-                    freed += size
-                }
-            }
-        }
-        freed
+        CacheDirJanitor.pruneFilesOlderThan(dir, maxAgeMs, nowEpochMs)
     }
 
     companion object {

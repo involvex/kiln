@@ -23,6 +23,7 @@ import dev.involvex.kiln.core.model.GitHubTokenRepository
 import dev.involvex.kiln.core.model.InstallQueue
 import dev.involvex.kiln.core.model.InstalledAppsReader
 import dev.involvex.kiln.core.model.InstallerPreferences
+import dev.involvex.kiln.core.model.KilnAppCache
 import dev.involvex.kiln.core.model.KilnConfigRepository
 import dev.involvex.kiln.core.model.KilnTrashJanitor
 import dev.involvex.kiln.core.model.MaintenancePreferences
@@ -44,6 +45,7 @@ import dev.involvex.kiln.feature.backup.data.WebDavCredentialsStore
 import dev.involvex.kiln.feature.installer.DefaultInstallQueue
 import dev.involvex.kiln.feature.installer.rollback.DefaultApkDownloadJanitor
 import dev.involvex.kiln.feature.installer.rollback.FileApkRollbackCache
+import dev.involvex.kiln.feature.maintenance.DefaultKilnAppCache
 import dev.involvex.kiln.feature.maintenance.DefaultMaintenanceScheduler
 import dev.involvex.kiln.feature.maintenance.FileMaintenanceRunStore
 import dev.involvex.kiln.feature.settings.config.DefaultKilnConfigRepository
@@ -166,6 +168,10 @@ abstract class AppBindingsModule {
     @Binds
     @Singleton
     abstract fun bindApkDownloadJanitor(impl: DefaultApkDownloadJanitor): ApkDownloadJanitor
+
+    @Binds
+    @Singleton
+    abstract fun bindKilnAppCache(impl: DefaultKilnAppCache): KilnAppCache
 
     @Binds
     @Singleton

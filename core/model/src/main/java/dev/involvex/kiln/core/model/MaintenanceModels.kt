@@ -63,6 +63,18 @@ interface MaintenanceRunStore {
     suspend fun append(record: MaintenanceRunRecord)
 }
 
+/**
+ * Kiln's own app cache (`cacheDir` + `externalCacheDir`): measure and wipe.
+ * Implemented in `:feature:maintenance`.
+ */
+interface KilnAppCache {
+    /** Sum of file lengths under internal and external cache dirs. */
+    suspend fun measure(): Long
+
+    /** Delete contents of both cache dirs; keep the roots. Returns bytes freed. */
+    suspend fun clear(): Long
+}
+
 /** Constants shared by worker, janitors, and UI. */
 object MaintenanceDefaults {
     const val INTERVAL_DAYS = 7L
