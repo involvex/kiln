@@ -1,4 +1,4 @@
-package dev.involvex.kiln.feature.maintenance
+package dev.involvex.kiln.core.common
 
 import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -25,6 +25,31 @@ class CacheDirJanitorTest {
         assertEquals(5L, freed)
         assertFalse(oldFile.exists())
         assertTrue(newFile.exists())
+    }
+
+    @Test
+    fun pruneFilesOlderThan_deletes_nested_stale() {
+        val nested = File(temp, "job").apply { mkdirs() }
+        val oldNested = File(nested, "base.apk").apply {
+            writeText("split")
+            setLastModified(1_000L)
+        }
+        val freed = CacheDirJanitor.pruneFilesOlderThan(temp, maxAgeMs = 10_000L, nowEpochMs = 20_000L)
+        assertEquals(5L, freed)
+        assertFalse(oldNested.exists())
+    }
+
+    @Test
+    fun measure_sums_nested_files() {
+        val nested = File(temp, "sub").apply { mkdirs() }
+        File(nested, "a.txt").writeText("abc")
+        File(temp, "b.txt").writeText("xy")
+        assertEquals(5L, CacheDirJanitor.measure(temp))
+    }
+
+    @Test
+    fun measure_missing_dir_is_zero() {
+        assertEquals(0L, CacheDirJanitor.measure(File(temp, "missing")))
     }
 
     @Test

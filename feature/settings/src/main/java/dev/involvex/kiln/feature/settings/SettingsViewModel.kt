@@ -21,6 +21,7 @@ import dev.involvex.kiln.core.model.DevPreferences
 import dev.involvex.kiln.core.model.ForgeTokenRepository
 import dev.involvex.kiln.core.model.GitHubTokenRepository
 import dev.involvex.kiln.core.model.InstallerPreferences
+import dev.involvex.kiln.core.model.KilnAppCache
 import dev.involvex.kiln.core.model.KilnConfigFilenames
 import dev.involvex.kiln.core.model.KilnConfigRepository
 import dev.involvex.kiln.core.model.KilnFontStyle
@@ -67,6 +68,7 @@ class SettingsViewModel @Inject constructor(
     private val gitHubTokenRepository: GitHubTokenRepository,
     private val forgeTokenRepository: ForgeTokenRepository,
     private val apkRollbackCache: ApkRollbackCache,
+    private val kilnAppCache: KilnAppCache,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -175,6 +177,66 @@ class SettingsViewModel @Inject constructor(
 
     fun consumeMaintenanceRunQueued() {
         _uiState.update { it.copy(maintenanceRunQueued = false) }
+    }
+
+    fun refreshKilnStorageSizes() {
+        viewModelScope.launch {
+            val cacheBytes = kilnAppCache.measure()
+            val rollbackBytes = apkRollbackCache.totalBytes()
+            _uiState.update {
+                it.copy(kilnCacheBytes = cacheBytes, rollbackCacheBytes = rollbackBytes)
+            }
+        }
+    }
+
+    fun requestClearKilnCache() {
+        _uiState.update { it.copy(confirmClearKilnCache = true) }
+    }
+
+    fun dismissClearKilnCache() {
+        _uiState.update { it.copy(confirmClearKilnCache = false) }
+    }
+
+    fun confirmClearKilnCache() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(confirmClearKilnCache = false, kilnCacheBusy = true) }
+            val freed = kilnAppCache.clear()
+            val cacheBytes = kilnAppCache.measure()
+            _uiState.update {
+                it.copy(
+                    kilnCacheBusy = false,
+                    kilnCacheBytes = cacheBytes,
+                    kilnCacheMessage = "cache_cleared:$freed",
+                )
+            }
+        }
+    }
+
+    fun requestClearRollback() {
+        _uiState.update { it.copy(confirmClearRollback = true) }
+    }
+
+    fun dismissClearRollback() {
+        _uiState.update { it.copy(confirmClearRollback = false) }
+    }
+
+    fun confirmClearRollback() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(confirmClearRollback = false, kilnCacheBusy = true) }
+            val freed = apkRollbackCache.clearAll()
+            val rollbackBytes = apkRollbackCache.totalBytes()
+            _uiState.update {
+                it.copy(
+                    kilnCacheBusy = false,
+                    rollbackCacheBytes = rollbackBytes,
+                    kilnCacheMessage = "rollback_cleared:$freed",
+                )
+            }
+        }
+    }
+
+    fun consumeKilnCacheMessage() {
+        _uiState.update { it.copy(kilnCacheMessage = null) }
     }
 
     fun setUnmeteredOnly(unmeteredOnly: Boolean) {

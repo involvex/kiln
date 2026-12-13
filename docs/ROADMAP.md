@@ -143,7 +143,7 @@ Update after each milestone. Tier = active `PrivilegedExecutor`.
 | Play Store deep-link | ✅ App detail CTA when unmanaged + Play/Aurora installer (`market://` → https) | NONE |
 | Changelog / watchlist | ✅ Release notes on App detail; Watch from catalog; Sources watchlist (notify, no auto-install) | NONE (+ network) |
 | Automation Intent API | ✅ Settings opt-in + signature `AUTOMATION`; CHECK_UPDATES / INSTALL_* / CLEAN_CACHE + result broadcast | NONE (+ privilege for CLEAN_CACHE) |
-| Scheduled maintenance | ✅ weekly Wi‑Fi+charging; trim / prune downloads / rollback / backup temps; protocol | NONE (+ privilege for trim) |
+| Scheduled maintenance | ✅ weekly Wi‑Fi+charging; trim / prune downloads / rollback / backup temps; protocol; Settings: manual clear of Kiln cache + rollback APKs | NONE (+ privilege for trim) |
 | Kiln-Config export/import | ✅ SAF JSON merge of repos, managed apps, non-secret prefs (no PAT) | NONE |
 | Activity log | ✅ Room-backed searchable log (install/backup/cache/maintenance/shell/…) | NONE |
 | Widgets / QS | ✅ M46: Updates (preview+Check); Cache (confirm/`CLEAR_CACHE`); Processes (mem/CPU+`FORCE_STOP`); QS Check now | NONE / SHIZUKU (`CLEAR_CACHE`, `RUN_SHELL_DIAGNOSTIC`, `FORCE_STOP`) |

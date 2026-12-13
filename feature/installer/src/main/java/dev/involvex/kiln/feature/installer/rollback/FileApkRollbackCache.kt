@@ -103,6 +103,29 @@ class FileApkRollbackCache @Inject constructor(
         snapshot.value = scanAll()
     }
 
+    override suspend fun totalBytes(): Long = mutex.withLock {
+        scanAll().sumOf { it.sizeBytes }
+    }
+
+    override suspend fun clearAll(): Long = mutex.withLock {
+        if (!root.isDirectory) return@withLock 0L
+        var freed = 0L
+        root.listFiles()?.forEach { child ->
+            freed += deleteRecursivelyCounting(child)
+        }
+        snapshot.value = emptyList()
+        freed
+    }
+
+    private fun deleteRecursivelyCounting(file: File): Long {
+        var freed = 0L
+        if (file.isDirectory) {
+            file.listFiles()?.forEach { freed += deleteRecursivelyCounting(it) }
+        }
+        val size = if (file.isFile) file.length() else 0L
+        return if (file.delete()) freed + size else freed
+    }
+
     private fun entriesFor(packageName: String): List<RollbackApkEntry> {
         val pkgDir = File(root, sanitizePackage(packageName))
         if (!pkgDir.isDirectory) return emptyList()

@@ -2,6 +2,7 @@ package dev.involvex.kiln.feature.maintenance
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.involvex.kiln.core.common.CacheDirJanitor
 import dev.involvex.kiln.core.common.Result
 import dev.involvex.kiln.core.model.ApkDownloadJanitor
 import dev.involvex.kiln.core.model.ApkRollbackCache

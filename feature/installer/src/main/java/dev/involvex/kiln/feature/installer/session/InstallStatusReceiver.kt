@@ -75,6 +75,7 @@ class InstallStatusReceiver : BroadcastReceiver() {
                                 apkAbsolutePath = path,
                             )
                         }
+                        deleteDownloadCachePath(context, path)
                         activityLog.record(
                             ActivityLogEvents.create(
                                 type = ActivityLogType.INSTALL,
@@ -100,6 +101,7 @@ class InstallStatusReceiver : BroadcastReceiver() {
                             localApkPath = job?.localApkPath,
                             updatedAtEpochMs = System.currentTimeMillis(),
                         )
+                        deleteDownloadCachePath(context, job?.localApkPath)
                         activityLog.record(
                             ActivityLogEvents.create(
                                 type = ActivityLogType.INSTALL,
@@ -124,5 +126,34 @@ class InstallStatusReceiver : BroadcastReceiver() {
         const val ACTION_INSTALL_STATUS = "dev.involvex.kiln.installer.INSTALL_STATUS"
         const val EXTRA_JOB_ID = "job_id"
         const val EXTRA_PACKAGE_NAME = "package_name"
+
+        /**
+         * Deletes [path] only when it is under Kiln's `cache/apk_downloads` tree.
+         * Never touches user-picked paths outside that directory.
+         */
+        internal fun deleteDownloadCachePath(context: Context, path: String?) {
+            if (path.isNullOrBlank()) return
+            val file = File(path)
+            val downloadsRoot = File(context.cacheDir, DOWNLOAD_DIR).canonicalFile
+            val canonical = runCatching { file.canonicalFile }.getOrNull() ?: return
+            if (!canonical.path.startsWith(downloadsRoot.path + File.separator) &&
+                canonical.path != downloadsRoot.path
+            ) {
+                return
+            }
+            if (canonical.isFile) {
+                canonical.delete()
+            }
+            val parent = canonical.parentFile
+            if (parent != null &&
+                parent.name != DOWNLOAD_DIR &&
+                parent.canonicalFile.path.startsWith(downloadsRoot.path + File.separator) &&
+                parent.isDirectory
+            ) {
+                parent.deleteRecursively()
+            }
+        }
+
+        private const val DOWNLOAD_DIR = "apk_downloads"
     }
 }
