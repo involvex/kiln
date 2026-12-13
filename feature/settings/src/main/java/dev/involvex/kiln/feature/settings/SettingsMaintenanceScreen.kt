@@ -1,5 +1,6 @@
 package dev.involvex.kiln.feature.settings
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -31,112 +32,131 @@ fun SettingsMaintenanceRoute(onBack: () -> Unit, modifier: Modifier = Modifier) 
         onBack = onBack,
         modifier = modifier,
     ) { padding ->
-        SettingsScrollColumn(padding = padding) {
-            Text(
-                text = stringResource(R.string.settings_kiln_cache_section),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = stringResource(R.string.settings_kiln_cache_explain),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(
-                    R.string.settings_kiln_cache_size,
-                    ByteSizeFormatter.format(state.kilnCacheBytes),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            OutlinedButton(
-                onClick = viewModel::requestClearKilnCache,
-                enabled = !state.kilnCacheBusy && state.kilnCacheBytes > 0L,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.settings_kiln_cache_clear))
-            }
-            Text(
-                text = stringResource(
-                    R.string.settings_rollback_cache_size,
-                    ByteSizeFormatter.format(state.rollbackCacheBytes),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            OutlinedButton(
-                onClick = viewModel::requestClearRollback,
-                enabled = !state.kilnCacheBusy && state.rollbackCacheBytes > 0L,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.settings_rollback_cache_clear))
-            }
-            state.kilnCacheMessage?.let { key ->
-                Text(
-                    text = kilnCacheMessageText(key),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                LaunchedEffect(key) {
-                    delay(4_000)
-                    viewModel.consumeKilnCacheMessage()
-                }
-            }
+        SettingsMaintenanceBody(padding = padding, state = state, viewModel = viewModel)
+    }
+    SettingsMaintenanceDialogs(state = state, viewModel = viewModel)
+}
 
-            Text(
-                text = stringResource(R.string.settings_maintenance_explain),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            SettingsSwitchRow(
-                title = stringResource(R.string.settings_maintenance_enabled),
-                checked = state.maintenance.enabled,
-                onCheckedChange = viewModel::setMaintenanceEnabled,
-            )
-            if (state.maintenance.enabled) {
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_maintenance_trim),
-                    checked = state.maintenance.trimCaches,
-                    onCheckedChange = viewModel::setMaintenanceTrimCaches,
-                )
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_maintenance_downloads),
-                    checked = state.maintenance.pruneDownloads,
-                    onCheckedChange = viewModel::setMaintenancePruneDownloads,
-                )
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_maintenance_rollback),
-                    checked = state.maintenance.pruneRollback,
-                    onCheckedChange = viewModel::setMaintenancePruneRollback,
-                )
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_maintenance_backup_temp),
-                    checked = state.maintenance.pruneBackupTemp,
-                    onCheckedChange = viewModel::setMaintenancePruneBackupTemp,
-                )
-            }
-            OutlinedButton(
-                onClick = viewModel::runMaintenanceNow,
-                enabled = state.maintenance.enabled,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.settings_maintenance_run_now))
-            }
-            if (state.maintenanceRunQueued) {
-                Text(
-                    text = stringResource(R.string.settings_maintenance_run_queued),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                LaunchedEffect(state.maintenanceRunQueued) {
-                    delay(2_500)
-                    viewModel.consumeMaintenanceRunQueued()
-                }
-            }
-            Text(
-                text = lastRunSummary(state.lastMaintenanceRun),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+@Composable
+private fun SettingsMaintenanceBody(padding: PaddingValues, state: SettingsUiState, viewModel: SettingsViewModel) {
+    SettingsScrollColumn(padding = padding) {
+        KilnStorageSection(state = state, viewModel = viewModel)
+        ScheduledMaintenanceSection(state = state, viewModel = viewModel)
+    }
+}
+
+@Composable
+private fun KilnStorageSection(state: SettingsUiState, viewModel: SettingsViewModel) {
+    Text(
+        text = stringResource(R.string.settings_kiln_cache_section),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Text(
+        text = stringResource(R.string.settings_kiln_cache_explain),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+        text = stringResource(
+            R.string.settings_kiln_cache_size,
+            ByteSizeFormatter.format(state.kilnCacheBytes),
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    OutlinedButton(
+        onClick = viewModel::requestClearKilnCache,
+        enabled = !state.kilnCacheBusy && state.kilnCacheBytes > 0L,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(R.string.settings_kiln_cache_clear))
+    }
+    Text(
+        text = stringResource(
+            R.string.settings_rollback_cache_size,
+            ByteSizeFormatter.format(state.rollbackCacheBytes),
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    OutlinedButton(
+        onClick = viewModel::requestClearRollback,
+        enabled = !state.kilnCacheBusy && state.rollbackCacheBytes > 0L,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(R.string.settings_rollback_cache_clear))
+    }
+    state.kilnCacheMessage?.let { key ->
+        Text(
+            text = kilnCacheMessageText(key),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LaunchedEffect(key) {
+            delay(4_000)
+            viewModel.consumeKilnCacheMessage()
         }
     }
+}
+
+@Composable
+private fun ScheduledMaintenanceSection(state: SettingsUiState, viewModel: SettingsViewModel) {
+    Text(
+        text = stringResource(R.string.settings_maintenance_explain),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    SettingsSwitchRow(
+        title = stringResource(R.string.settings_maintenance_enabled),
+        checked = state.maintenance.enabled,
+        onCheckedChange = viewModel::setMaintenanceEnabled,
+    )
+    if (state.maintenance.enabled) {
+        SettingsSwitchRow(
+            title = stringResource(R.string.settings_maintenance_trim),
+            checked = state.maintenance.trimCaches,
+            onCheckedChange = viewModel::setMaintenanceTrimCaches,
+        )
+        SettingsSwitchRow(
+            title = stringResource(R.string.settings_maintenance_downloads),
+            checked = state.maintenance.pruneDownloads,
+            onCheckedChange = viewModel::setMaintenancePruneDownloads,
+        )
+        SettingsSwitchRow(
+            title = stringResource(R.string.settings_maintenance_rollback),
+            checked = state.maintenance.pruneRollback,
+            onCheckedChange = viewModel::setMaintenancePruneRollback,
+        )
+        SettingsSwitchRow(
+            title = stringResource(R.string.settings_maintenance_backup_temp),
+            checked = state.maintenance.pruneBackupTemp,
+            onCheckedChange = viewModel::setMaintenancePruneBackupTemp,
+        )
+    }
+    OutlinedButton(
+        onClick = viewModel::runMaintenanceNow,
+        enabled = state.maintenance.enabled,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(R.string.settings_maintenance_run_now))
+    }
+    if (state.maintenanceRunQueued) {
+        Text(
+            text = stringResource(R.string.settings_maintenance_run_queued),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        LaunchedEffect(state.maintenanceRunQueued) {
+            delay(2_500)
+            viewModel.consumeMaintenanceRunQueued()
+        }
+    }
+    Text(
+        text = lastRunSummary(state.lastMaintenanceRun),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun SettingsMaintenanceDialogs(state: SettingsUiState, viewModel: SettingsViewModel) {
     if (state.confirmClearKilnCache) {
         AlertDialog(
             onDismissRequest = viewModel::dismissClearKilnCache,
