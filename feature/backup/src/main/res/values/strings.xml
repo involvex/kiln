@@ -70,4 +70,5 @@
     <string name="backup_err_tree_create">Could not create a file in the backup folder</string>
     <string name="backup_err_password">Password required for this archive</string>
     <string name="backup_err_decrypt">Wrong password or corrupt encrypted archive</string>
+    <string name="backup_err_oom">Not enough memory to finish this backup. Try again, or free storage and exclude large app data if possible.</string>
 </resources>

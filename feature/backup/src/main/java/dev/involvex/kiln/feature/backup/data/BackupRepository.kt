@@ -78,13 +78,14 @@ class BackupRepository @Inject constructor(
         when (val built = archiveBuilder.build(packageName, password, targetUserId)) {
             is Result.Failure -> built
 
-            is Result.Success -> writeBytesToUri(
-                built.value.first,
-                targetUri,
-                contentResolver,
-                built.value.second,
-                currentUserId,
-            )
+            is Result.Success -> {
+                val (archiveFile, metadata) = built.value
+                try {
+                    writeFileToUri(archiveFile, targetUri, contentResolver, metadata, currentUserId)
+                } finally {
+                    archiveFile.delete()
+                }
+            }
         }
     }
 
@@ -105,17 +106,22 @@ class BackupRepository @Inject constructor(
             is Result.Failure -> built
 
             is Result.Success -> {
-                val written = writeBytesToUri(
-                    built.value.first,
-                    doc.uri,
-                    context.contentResolver,
-                    built.value.second,
-                    currentUserId,
-                )
-                if (written is Result.Success) {
-                    treeStore.prunePackageArchives(treeUri, packageName, prefs.keepN)
+                val (archiveFile, metadata) = built.value
+                try {
+                    val written = writeFileToUri(
+                        archiveFile,
+                        doc.uri,
+                        context.contentResolver,
+                        metadata,
+                        currentUserId,
+                    )
+                    if (written is Result.Success) {
+                        treeStore.prunePackageArchives(treeUri, packageName, prefs.keepN)
+                    }
+                    written
+                } finally {
+                    archiveFile.delete()
                 }
-                written
             }
         }
     }
@@ -136,32 +142,36 @@ class BackupRepository @Inject constructor(
             is Result.Failure -> built
 
             is Result.Success -> {
-                val (bytes, metadata) = built.value
-                when (val put = webDavClient.putArchive(packageName, fileName, bytes)) {
-                    is Result.Failure -> {
-                        logBackupFail(packageName, put.message)
-                        put
-                    }
+                val (archiveFile, metadata) = built.value
+                try {
+                    when (val put = webDavClient.putArchive(packageName, fileName, archiveFile)) {
+                        is Result.Failure -> {
+                            logBackupFail(packageName, put.message)
+                            put
+                        }
 
-                    is Result.Success -> {
-                        pruneWebDavArchives(packageName, prefs.keepN)
-                        activityLog.record(
-                            ActivityLogEvents.create(
-                                type = ActivityLogType.BACKUP,
-                                action = "backup_succeeded",
-                                success = true,
-                                packageName = metadata.packageName,
-                                versionName = metadata.versionName,
-                                versionCode = metadata.versionCode,
-                                detailKey = buildUserDetailKey(
-                                    metadata.targetUserId,
-                                    currentUserId,
-                                    failureDetail = "webdav",
+                        is Result.Success -> {
+                            pruneWebDavArchives(packageName, prefs.keepN)
+                            activityLog.record(
+                                ActivityLogEvents.create(
+                                    type = ActivityLogType.BACKUP,
+                                    action = "backup_succeeded",
+                                    success = true,
+                                    packageName = metadata.packageName,
+                                    versionName = metadata.versionName,
+                                    versionCode = metadata.versionCode,
+                                    detailKey = buildUserDetailKey(
+                                        metadata.targetUserId,
+                                        currentUserId,
+                                        failureDetail = "webdav",
+                                    ),
                                 ),
-                            ),
-                        )
-                        Result.success(metadata)
+                            )
+                            Result.success(metadata)
+                        }
                     }
+                } finally {
+                    archiveFile.delete()
                 }
             }
         }
@@ -400,8 +410,8 @@ class BackupRepository @Inject constructor(
         }
     }
 
-    private suspend fun writeBytesToUri(
-        bytes: ByteArray,
+    private suspend fun writeFileToUri(
+        archiveFile: File,
         targetUri: Uri,
         contentResolver: ContentResolver,
         metadata: BackupArchiveMetadata,
@@ -412,7 +422,9 @@ class BackupRepository @Inject constructor(
                 ?: return Result.failure("could_not_open_output").also {
                     logBackupFail(metadata.packageName, "could_not_open_output")
                 }
-            stream.use { it.write(bytes) }
+            stream.use { out ->
+                archiveFile.inputStream().use { input -> input.copyTo(out) }
+            }
             activityLog.record(
                 ActivityLogEvents.create(
                     type = ActivityLogType.BACKUP,

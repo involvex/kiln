@@ -774,6 +774,7 @@ private fun archiveErrorMessage(raw: String): String? = when (raw) {
     "tree_create_failed" -> stringResource(R.string.backup_err_tree_create)
     "password_required" -> stringResource(R.string.backup_err_password)
     "decrypt_failed" -> stringResource(R.string.backup_err_decrypt)
+    "backup_oom" -> stringResource(R.string.backup_err_oom)
     else -> null
 }
 

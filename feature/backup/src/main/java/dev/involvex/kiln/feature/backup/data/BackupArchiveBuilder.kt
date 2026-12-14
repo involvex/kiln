@@ -11,8 +11,8 @@ import dev.involvex.kiln.core.model.PrivilegeCapability
 import dev.involvex.kiln.core.model.PrivilegedExecutor
 import dev.involvex.kiln.feature.backup.archive.BackupArchiveWriter
 import dev.involvex.kiln.feature.backup.archive.BackupMetadataCodec
-import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.security.GeneralSecurityException
 import javax.inject.Inject
@@ -29,11 +29,11 @@ class BackupArchiveBuilder @Inject constructor(
 
     fun canIncludeAppData(): Boolean = PrivilegeCapability.FULL_BACKUP in privilegedExecutor.currentStatus().capabilities
 
-    suspend fun build(
-        packageName: String,
-        password: CharArray?,
-        targetUserId: Int? = null,
-    ): Result<Pair<ByteArray, BackupArchiveMetadata>> {
+    /**
+     * Builds a staged backup archive on disk. Caller owns [Pair.first] and must delete it
+     * after streaming to the destination.
+     */
+    suspend fun build(packageName: String, password: CharArray?, targetUserId: Int? = null): Result<Pair<File, BackupArchiveMetadata>> {
         val detail = packageLoader.loadDetail(packageName)
             ?: return Result.failure("package_not_found")
         if (detail.apkFiles.isEmpty()) {
@@ -43,16 +43,25 @@ class BackupArchiveBuilder @Inject constructor(
             deleteRecursively()
             mkdirs()
         }
+        var produced: File? = null
         return try {
-            Result.success(buildStagedArchive(packageName, detail, stage, password, targetUserId))
+            val built = buildStagedArchive(packageName, detail, stage, password, targetUserId) { produced = it }
+            Result.success(built)
+        } catch (e: OutOfMemoryError) {
+            Timber.e(e, "build archive OOM")
+            produced?.delete()
+            Result.failure("backup_oom", e)
         } catch (e: IOException) {
             Timber.e(e, "build archive failed")
+            produced?.delete()
             Result.failure(e.message ?: "backup_failed", e)
         } catch (e: GeneralSecurityException) {
             Timber.e(e, "build archive crypto failed")
+            produced?.delete()
             Result.failure(e.message ?: "backup_failed", e)
         } catch (e: IllegalArgumentException) {
             Timber.e(e, "build archive invalid")
+            produced?.delete()
             Result.failure(e.message ?: "backup_failed", e)
         } finally {
             stage.deleteRecursively()
@@ -64,13 +73,19 @@ class BackupArchiveBuilder @Inject constructor(
         return File(base, "backup_stage")
     }
 
+    fun outputDir(): File {
+        val base = context.externalCacheDir ?: context.cacheDir
+        return File(base, "backup_out").also { it.mkdirs() }
+    }
+
     private suspend fun buildStagedArchive(
         packageName: String,
         detail: BackupPackageDetail,
         stage: File,
         password: CharArray?,
         targetUserId: Int?,
-    ): Pair<ByteArray, BackupArchiveMetadata> {
+        onProduced: (File) -> Unit,
+    ): Pair<File, BackupArchiveMetadata> {
         val includeShared = canIncludeAndroidData()
         val includeAppData = canIncludeAppData()
         val shared = if (includeShared) {
@@ -90,8 +105,8 @@ class BackupArchiveBuilder @Inject constructor(
             includeAppData = includeAppData && appDataParts.packed,
             targetUserId = targetUserId,
         )
-        val zipBytes = writeZip(detail.apkFiles, metadata, shared, appDataParts.ceTar, appDataParts.deTar)
-        return maybeEncrypt(zipBytes, password, encrypted) to metadata
+        val zipFile = writeZip(detail.apkFiles, metadata, shared, appDataParts.ceTar, appDataParts.deTar, onProduced)
+        return maybeEncrypt(zipFile, password, encrypted, onProduced) to metadata
     }
 
     private suspend fun archiveAppDataParts(packageName: String, stage: File, includeAppData: Boolean): AppDataArchiveParts {
@@ -145,22 +160,38 @@ class BackupArchiveBuilder @Inject constructor(
         shared: SharedArchiveParts,
         appDataTar: File?,
         appDeDataTar: File?,
-    ): ByteArray = ByteArrayOutputStream().use { out ->
-        BackupArchiveWriter.write(
-            apkFiles = apkFiles,
-            metadata = metadata.copy(encrypted = false),
-            output = out,
-            androidDataTar = shared.dataTar,
-            androidObbTar = shared.obbTar,
-            appDataTar = appDataTar,
-            appDeDataTar = appDeDataTar,
-        )
-        out.toByteArray()
+        onProduced: (File) -> Unit,
+    ): File {
+        val outDir = outputDir()
+        val zipFile = File(outDir, "archive-${System.nanoTime()}.kilnbackup.zip")
+        onProduced(zipFile)
+        FileOutputStream(zipFile).use { out ->
+            BackupArchiveWriter.write(
+                apkFiles = apkFiles,
+                metadata = metadata.copy(encrypted = false),
+                output = out,
+                androidDataTar = shared.dataTar,
+                androidObbTar = shared.obbTar,
+                appDataTar = appDataTar,
+                appDeDataTar = appDeDataTar,
+            )
+        }
+        return zipFile
     }
 
-    private fun maybeEncrypt(zipBytes: ByteArray, password: CharArray?, encrypted: Boolean): ByteArray {
-        if (!encrypted || password == null) return zipBytes
-        return BackupCrypto.encrypt(zipBytes, password)
+    private fun maybeEncrypt(zipFile: File, password: CharArray?, encrypted: Boolean, onProduced: (File) -> Unit): File {
+        if (!encrypted || password == null) return zipFile
+        val encFile = File(zipFile.parentFile, "${zipFile.nameWithoutExtension}.enc")
+        onProduced(encFile)
+        try {
+            BackupCrypto.encryptFile(zipFile, encFile, password)
+        } catch (t: Throwable) {
+            encFile.delete()
+            zipFile.delete()
+            throw t
+        }
+        zipFile.delete()
+        return encFile
     }
 
     private suspend fun archiveSharedDirs(packageName: String, stage: File): SharedArchiveParts {

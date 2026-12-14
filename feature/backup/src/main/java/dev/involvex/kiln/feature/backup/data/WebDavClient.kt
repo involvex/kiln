@@ -8,11 +8,13 @@ import dev.involvex.kiln.core.model.WebDavSecretRepository
 import dev.involvex.kiln.core.model.WebDavUrl
 import dev.involvex.kiln.core.network.KilnHttpClient
 import dev.involvex.kiln.core.network.KilnHttpResponse
+import java.io.File
 import java.net.URI
 import javax.inject.Inject
 import javax.inject.Singleton
 import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
 @Singleton
@@ -39,13 +41,13 @@ class WebDavClient @Inject constructor(
         return mkcolIfNeeded(pkgUrl)
     }
 
-    suspend fun putArchive(packageName: String, fileName: String, bytes: ByteArray): Result<Unit> {
+    suspend fun putArchive(packageName: String, fileName: String, file: File): Result<Unit> {
         val url = archiveUrl(packageName, fileName) ?: return Result.failure("webdav_invalid_url")
         when (val ensured = ensurePackageCollection(packageName)) {
             is Result.Failure -> return ensured
             is Result.Success -> Unit
         }
-        val body = bytes.toRequestBody(OCTET_STREAM)
+        val body = file.asRequestBody(OCTET_STREAM)
         return when (val response = http.execute("PUT", url, authHeaders(), body)) {
             is Result.Failure -> response
             is Result.Success -> mapStatus(response.value.code, successCodes = PUT_OK)

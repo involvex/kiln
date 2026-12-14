@@ -70,4 +70,5 @@
     <string name="backup_err_tree_create">Datei im Backup-Ordner konnte nicht erstellt werden</string>
     <string name="backup_err_password">Passwort für dieses Archiv erforderlich</string>
     <string name="backup_err_decrypt">Falsches Passwort oder beschädigtes verschlüsseltes Archiv</string>
+    <string name="backup_err_oom">Nicht genug Speicher für dieses Backup. Erneut versuchen oder Speicher freigeben; ggf. große App-Daten weglassen.</string>
 </resources>
