@@ -19,6 +19,8 @@ Product work after **M71** / `0.2.17` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md
 
 ## Later (content / comms)
 
+- [ ] Stream backup **restore** (SAF/WebDAV) to a temp file instead of full `ByteArray` (symmetric to file-backed backup write)
+
 Share drafts in [`SHARE.md`](./SHARE.md) — ship when useful, not blocking releases:
 
 - [ ] Share M71 cleared debloat catalog (most recent feature)
