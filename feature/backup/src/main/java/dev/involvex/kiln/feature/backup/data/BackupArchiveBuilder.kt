@@ -185,13 +185,21 @@ class BackupArchiveBuilder @Inject constructor(
         onProduced(encFile)
         try {
             BackupCrypto.encryptFile(zipFile, encFile, password)
-        } catch (t: Throwable) {
-            encFile.delete()
-            zipFile.delete()
-            throw t
+        } catch (e: IOException) {
+            deleteEncryptArtifactsAndRethrow(encFile, zipFile, e)
+        } catch (e: GeneralSecurityException) {
+            deleteEncryptArtifactsAndRethrow(encFile, zipFile, e)
+        } catch (e: IllegalArgumentException) {
+            deleteEncryptArtifactsAndRethrow(encFile, zipFile, e)
         }
         zipFile.delete()
         return encFile
+    }
+
+    private fun deleteEncryptArtifactsAndRethrow(encFile: File, zipFile: File, cause: Exception): Nothing {
+        encFile.delete()
+        zipFile.delete()
+        throw cause
     }
 
     private suspend fun archiveSharedDirs(packageName: String, stage: File): SharedArchiveParts {
