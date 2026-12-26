@@ -18,8 +18,8 @@ import javax.crypto.spec.SecretKeySpec
  * AES-GCM wrapper for Kiln backup archives (password + PBKDF2-HMAC-SHA256).
  * Pure JVM — unit-tested. Outer layout: magic + version + iterations + salt + iv + ciphertext+tag.
  *
- * Prefer [encryptStream] / [decryptStream] / [encryptFile] for large archives so the plaintext
- * is never fully buffered in heap.
+ * Prefer [encryptStream] / [decryptStream] / [encryptFile] / [decryptFile] for large archives
+ * so the plaintext is never fully buffered in heap.
  */
 object BackupCrypto {
     const val MAGIC = "KILNBK01"
@@ -84,10 +84,12 @@ object BackupCrypto {
         }
     }
 
-    fun decryptToStream(input: InputStream, password: CharArray): InputStream {
-        val out = ByteArrayOutputStream()
-        decryptStream(input, out, password)
-        return ByteArrayInputStream(out.toByteArray())
+    fun decryptFile(input: File, output: File, password: CharArray) {
+        input.inputStream().use { inn ->
+            output.outputStream().use { out ->
+                decryptStream(inn, out, password)
+            }
+        }
     }
 
     private fun pipeThroughCipher(input: InputStream, output: OutputStream, cipher: Cipher, mapAeadBadTag: Boolean = false) {
