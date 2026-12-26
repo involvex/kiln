@@ -10,7 +10,7 @@ Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker s
 
 ## Next (value order)
 
-Product work after **M71** / `0.2.18` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md) §Next steps):
+Product work after **M71** / `0.2.19` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md) §Next steps):
 
 1. **F-Droid submit** — calendar gate only until 2027-02-08; kit is ready.
 2. **Debloat catalog rows** — grow `kiln-first-party-denylist` from maintainer-curated Apache-2.0/CC0 sources only (never UAD-NG / invented ratings).
@@ -37,6 +37,7 @@ Share drafts in [`SHARE.md`](./SHARE.md) — ship when useful, not blocking rele
 
 ## Done
 
+- [x] Cut **0.2.19** (versionCode 23; tag `v0.2.19`) — Settings cache clear + file-backed backup write/restore
 - [x] Cut **0.2.18** (versionCode 22; tag `v0.2.18`) — ABI-aware GitHub APK pick
 - [x] Cut **0.2.17** (versionCode 20; tag `v0.2.17`) — M71 Kiln-first-party UNSAFE denylist catalog
 - [x] **M71** Cleared debloat import (`m71-cleared-debloat-import`; `kiln-first-party-denylist`; no UAD-NG)
