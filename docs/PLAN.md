@@ -491,3 +491,4 @@ Priorität: **P1** = nach M6 sinnvoll, **P2** = nach M10, **P3** = nur bei Bedar
 56. Cut **0.2.16** (versionCode 19) → Done (`v0.2.16`)
 57. **M71** Cleared debloat import → Done (`m71-cleared-debloat-import`; Kiln-first-party UNSAFE denylist)
 58. Cut **0.2.17** (versionCode 20) → Done (`v0.2.17`)
+59. Cut **0.2.18** (versionCode 22) → Done (`v0.2.18`; ABI-aware GitHub APK pick)

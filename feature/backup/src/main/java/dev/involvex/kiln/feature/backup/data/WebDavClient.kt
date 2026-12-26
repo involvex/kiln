@@ -71,22 +71,15 @@ class WebDavClient @Inject constructor(
         }
     }
 
-    suspend fun downloadArchive(hrefOrAbsoluteUrl: String): Result<ByteArray> {
+    suspend fun downloadArchive(hrefOrAbsoluteUrl: String, target: File): Result<File> {
         val absolute = resolveHref(hrefOrAbsoluteUrl) ?: return Result.failure("webdav_invalid_url")
-        return when (val response = http.execute("GET", absolute, authHeaders())) {
-            is Result.Failure -> response
-
-            is Result.Success -> {
-                if (response.value.code !in HTTP_OK_RANGE) {
-                    when (val mapped = mapStatus(response.value.code)) {
-                        is Result.Failure -> mapped
-                        is Result.Success -> Result.failure("webdav_http_${response.value.code}")
-                    }
-                } else {
-                    Result.success(response.value.body)
-                }
-            }
+        if (target.exists()) {
+            target.delete()
         }
+        return WebDavDownloadStatus.interpret(
+            http.downloadToFile(absolute, target, authHeaders()),
+            target,
+        )
     }
 
     suspend fun deleteHref(hrefOrAbsoluteUrl: String): Result<Unit> {
@@ -173,7 +166,6 @@ class WebDavClient @Inject constructor(
         const val HTTP_FORBIDDEN = 403
         const val HTTP_NOT_FOUND = 404
         const val HTTP_METHOD_NOT_ALLOWED = 405
-        val HTTP_OK_RANGE = HTTP_OK..299
         val DEFAULT_OK = setOf(HTTP_OK, HTTP_MULTI_STATUS, HTTP_CREATED, HTTP_NO_CONTENT)
         val PUT_OK = setOf(HTTP_OK, HTTP_CREATED, HTTP_NO_CONTENT)
         val PROPFIND_OK = setOf(HTTP_MULTI_STATUS, HTTP_OK)

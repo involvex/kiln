@@ -65,4 +65,28 @@ class BackupCryptoTest {
         encFile.inputStream().use { BackupCrypto.decryptStream(it, out, password) }
         assertArrayEquals(plainFile.readBytes(), out.toByteArray())
     }
+
+    @Test
+    fun decryptFile_roundTrip() {
+        val plainFile = File(temp, "plain-decrypt.bin").apply {
+            writeBytes(ByteArray(768 * 1024) { index -> (index % 199).toByte() })
+        }
+        val encFile = File(temp, "enc-decrypt.bin")
+        val outFile = File(temp, "out-decrypt.bin")
+        val password = charArrayOf('d', 'e', 'c', 'r', 'y', 'p', 't', '-', 'f', 'i', 'l', 'e')
+        BackupCrypto.encryptFile(plainFile, encFile, password)
+        BackupCrypto.decryptFile(encFile, outFile, password)
+        assertArrayEquals(plainFile.readBytes(), outFile.readBytes())
+    }
+
+    @Test
+    fun decryptFile_wrongPassword_failsClosed() {
+        val plainFile = File(temp, "plain-wrong.bin").apply { writeBytes(byteArrayOf(9, 8, 7)) }
+        val encFile = File(temp, "enc-wrong.bin")
+        val outFile = File(temp, "out-wrong.bin")
+        BackupCrypto.encryptFile(plainFile, encFile, "right-file".toCharArray())
+        assertThrows(Exception::class.java) {
+            BackupCrypto.decryptFile(encFile, outFile, "wrong-file".toCharArray())
+        }
+    }
 }

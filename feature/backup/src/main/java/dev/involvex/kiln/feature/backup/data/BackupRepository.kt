@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dev.involvex.kiln.core.common.BackupCrypto
 import dev.involvex.kiln.core.common.IoDispatcher
 import dev.involvex.kiln.core.common.Result
 import dev.involvex.kiln.core.model.ActivityLogEvents
@@ -26,11 +25,10 @@ import dev.involvex.kiln.feature.backup.archive.BackupArchiveReader
 import dev.involvex.kiln.feature.backup.archive.BackupExtractResult
 import dev.involvex.kiln.feature.backup.archive.BackupMetadataCodec
 import dev.involvex.kiln.feature.backup.archive.BackupRestoreApks
-import java.io.ByteArrayInputStream
+import dev.involvex.kiln.feature.backup.archive.BackupRestoreArchive
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
-import java.io.InputStream
-import java.security.GeneralSecurityException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -185,15 +183,22 @@ class BackupRepository @Inject constructor(
         targetUserId: Int? = null,
         currentUserId: Int = 0,
     ): Result<String> = withContext(ioDispatcher) {
-        when (val downloaded = webDavClient.downloadArchive(href)) {
-            is Result.Failure -> downloaded
+        val workDir = restoreWorkDir()
+        val archiveFile = File(workDir, WEBDAV_ARCHIVE_NAME)
+        try {
+            when (val downloaded = webDavClient.downloadArchive(href, archiveFile)) {
+                is Result.Failure -> downloaded
 
-            is Result.Success -> restoreFromBytes(
-                bytes = downloaded.value,
-                password = password,
-                targetUserId = targetUserId,
-                currentUserId = currentUserId,
-            )
+                is Result.Success -> restoreFromArchiveFile(
+                    archiveFile = downloaded.value,
+                    password = password,
+                    targetUserId = targetUserId,
+                    currentUserId = currentUserId,
+                )
+            }
+        } finally {
+            archiveFile.delete()
+            File(workDir, PLAIN_ZIP_NAME).delete()
         }
     }
 
@@ -204,27 +209,22 @@ class BackupRepository @Inject constructor(
         targetUserId: Int? = null,
         currentUserId: Int = 0,
     ): Result<String> = withContext(ioDispatcher) {
-        when (val opened = openZipStream(uri, contentResolver, password)) {
-            is Result.Failure -> opened
+        val workDir = restoreWorkDir()
+        val archiveFile = File(workDir, SAF_ARCHIVE_NAME)
+        try {
+            when (val copied = copyUriToFile(uri, contentResolver, archiveFile)) {
+                is Result.Failure -> copied
 
-            is Result.Success -> {
-                val outDir = File(context.cacheDir, "backup_restore").apply {
-                    deleteRecursively()
-                    mkdirs()
-                }
-                when (val extracted = opened.value.use { BackupArchiveReader.extract(it, outDir) }) {
-                    is Result.Failure -> {
-                        logRestoreFail(extracted.message)
-                        extracted
-                    }
-
-                    is Result.Success -> enqueueRestore(
-                        extracted = extracted.value,
-                        targetUserId = targetUserId,
-                        currentUserId = currentUserId,
-                    )
-                }
+                is Result.Success -> restoreFromArchiveFile(
+                    archiveFile = copied.value,
+                    password = password,
+                    targetUserId = targetUserId,
+                    currentUserId = currentUserId,
+                )
             }
+        } finally {
+            archiveFile.delete()
+            File(workDir, PLAIN_ZIP_NAME).delete()
         }
     }
 
@@ -249,100 +249,73 @@ class BackupRepository @Inject constructor(
         }
     }
 
-    private suspend fun restoreFromBytes(bytes: ByteArray, password: CharArray?, targetUserId: Int?, currentUserId: Int): Result<String> {
-        when (val opened = openZipBytes(bytes, password)) {
-            is Result.Failure -> return opened
+    private fun restoreWorkDir(): File = File(context.cacheDir, RESTORE_WORK_DIR).apply { mkdirs() }
 
-            is Result.Success -> {
-                val outDir = File(context.cacheDir, "backup_restore").apply {
-                    deleteRecursively()
-                    mkdirs()
-                }
-                return when (val extracted = opened.value.use { BackupArchiveReader.extract(it, outDir) }) {
-                    is Result.Failure -> {
-                        logRestoreFail(extracted.message)
-                        extracted
-                    }
-
-                    is Result.Success -> enqueueRestore(
-                        extracted = extracted.value,
-                        targetUserId = targetUserId,
-                        currentUserId = currentUserId,
-                    )
-                }
-            }
-        }
-    }
-
-    private suspend fun openZipBytes(bytes: ByteArray, password: CharArray?): Result<InputStream> {
-        val peek = bytes.copyOf(minOf(bytes.size, PEEK_HEADER_BYTES))
-        val needsPassword = BackupCrypto.looksEncrypted(peek)
-        if (needsPassword && (password == null || password.isEmpty())) {
-            logRestoreFail("password_required")
-            return Result.failure("password_required")
-        }
-        val input = ByteArrayInputStream(bytes)
-        return try {
-            val stream = if (needsPassword) {
-                BackupCrypto.decryptToStream(input, checkNotNull(password))
-            } else {
-                input
-            }
-            Result.success(stream)
-        } catch (e: GeneralSecurityException) {
-            logRestoreFail("decrypt_failed")
-            Result.failure("decrypt_failed", e)
-        } catch (e: IllegalArgumentException) {
-            logRestoreFail("decrypt_failed")
-            Result.failure("decrypt_failed", e)
-        } catch (e: IOException) {
-            logRestoreFail("decrypt_failed")
-            Result.failure("decrypt_failed", e)
-        }
-    }
-
-    private suspend fun openZipStream(uri: Uri, contentResolver: ContentResolver, password: CharArray?): Result<InputStream> {
-        val peek = contentResolver.openInputStream(uri)?.use { stream ->
-            val buf = ByteArray(PEEK_HEADER_BYTES)
-            val n = stream.read(buf)
-            if (n <= 0) ByteArray(0) else buf.copyOf(n)
-        }
-        if (peek == null) {
+    private suspend fun copyUriToFile(uri: Uri, contentResolver: ContentResolver, target: File): Result<File> {
+        val input = contentResolver.openInputStream(uri)
+        if (input == null) {
             logRestoreFail("could_not_open_input")
             return Result.failure("could_not_open_input")
         }
-        val needsPassword = BackupCrypto.looksEncrypted(peek)
-        if (needsPassword && (password == null || password.isEmpty())) {
-            logRestoreFail("password_required")
-            return Result.failure("password_required")
-        }
-        val input = contentResolver.openInputStream(uri)
-            ?: run {
-                logRestoreFail("could_not_open_input")
-                return Result.failure("could_not_open_input")
-            }
         return try {
-            val stream = if (needsPassword) {
-                BackupCrypto.decryptToStream(input, checkNotNull(password))
-            } else {
-                input
+            target.parentFile?.mkdirs()
+            input.use { inn ->
+                target.outputStream().use { out -> inn.copyTo(out) }
             }
-            Result.success(stream)
-        } catch (e: GeneralSecurityException) {
-            input.close()
-            logRestoreFail("decrypt_failed")
-            Timber.w(e, "backup decrypt failed")
-            Result.failure("decrypt_failed", e)
-        } catch (e: IllegalArgumentException) {
-            input.close()
-            logRestoreFail("decrypt_failed")
-            Timber.w(e, "backup decrypt failed")
-            Result.failure("decrypt_failed", e)
+            Result.success(target)
         } catch (e: IOException) {
-            input.close()
-            logRestoreFail("decrypt_failed")
-            Timber.w(e, "backup decrypt failed")
-            Result.failure("decrypt_failed", e)
+            target.delete()
+            logRestoreFail("could_not_open_input")
+            Timber.w(e, "backup restore copy failed")
+            Result.failure("could_not_open_input", e)
+        } catch (e: SecurityException) {
+            target.delete()
+            logRestoreFail("could_not_open_input")
+            Timber.w(e, "backup restore copy failed")
+            Result.failure("could_not_open_input", e)
+        }
+    }
+
+    private suspend fun restoreFromArchiveFile(
+        archiveFile: File,
+        password: CharArray?,
+        targetUserId: Int?,
+        currentUserId: Int,
+    ): Result<String> {
+        val plainDest = File(archiveFile.parentFile, PLAIN_ZIP_NAME)
+        when (val opened = BackupRestoreArchive.openPlainZip(archiveFile, plainDest, password)) {
+            is Result.Failure -> {
+                logRestoreFail(opened.message)
+                if (opened.message == "decrypt_failed") {
+                    Timber.w(opened.cause, "backup decrypt failed")
+                }
+                return opened
+            }
+
+            is Result.Success -> {
+                val outDir = File(context.cacheDir, RESTORE_EXTRACT_DIR).apply {
+                    deleteRecursively()
+                    mkdirs()
+                }
+                return try {
+                    when (val extracted = FileInputStream(opened.value).use { BackupArchiveReader.extract(it, outDir) }) {
+                        is Result.Failure -> {
+                            logRestoreFail(extracted.message)
+                            extracted
+                        }
+
+                        is Result.Success -> enqueueRestore(
+                            extracted = extracted.value,
+                            targetUserId = targetUserId,
+                            currentUserId = currentUserId,
+                        )
+                    }
+                } finally {
+                    if (opened.value != archiveFile) {
+                        opened.value.delete()
+                    }
+                }
+            }
         }
     }
 
@@ -559,7 +532,11 @@ class BackupRepository @Inject constructor(
     }
 
     private companion object {
-        const val PEEK_HEADER_BYTES = 16
+        const val RESTORE_WORK_DIR = "backup_restore_work"
+        const val RESTORE_EXTRACT_DIR = "backup_restore"
+        const val WEBDAV_ARCHIVE_NAME = "webdav.kilnbackup"
+        const val SAF_ARCHIVE_NAME = "saf.kilnbackup"
+        const val PLAIN_ZIP_NAME = "plain.zip"
         const val INSTALL_WAIT_TIMEOUT_MS = 60_000L
         const val INSTALL_POLL_MS = 1_000L
     }
