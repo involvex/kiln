@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Settings → Maintenance actions to show and clear Kiln app cache plus rollback APKs ([#135](https://github.com/involvex/kiln/pull/135))
+
+### Fixed
+
+- Stream large backup archives to disk so write and restore do not load the full ZIP in heap ([#136](https://github.com/involvex/kiln/pull/136))
+- Stream SAF and WebDAV restore (download + AES-GCM decrypt) to cache files instead of a full `ByteArray`
+
+### Changed
+
+- Delete `apk_downloads` after a successful install so the download cache does not keep growing
+
 ## [0.2.18] — 2026-12-09
 
 ### Fixed
@@ -345,7 +358,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - No telemetry; HTTPS-only network; signature checks on updates; tokens not logged
 
-[Unreleased]: https://github.com/involvex/kiln/compare/v0.2.15...HEAD
+[Unreleased]: https://github.com/involvex/kiln/compare/v0.2.18...HEAD
+[0.2.18]: https://github.com/involvex/kiln/compare/v0.2.17...v0.2.18
+[0.2.17]: https://github.com/involvex/kiln/compare/v0.2.16...v0.2.17
+[0.2.16]: https://github.com/involvex/kiln/compare/v0.2.15...v0.2.16
 [0.2.15]: https://github.com/involvex/kiln/compare/v0.2.14...v0.2.15
 [0.2.14]: https://github.com/involvex/kiln/compare/v0.2.13...v0.2.14
 [0.2.6]: https://github.com/involvex/kiln/compare/v0.2.5...v0.2.6

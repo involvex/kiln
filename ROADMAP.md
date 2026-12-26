@@ -2,7 +2,7 @@
 
 Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker stay in [`docs/PLAN.md`](./docs/PLAN.md) and [`docs/ROADMAP.md`](./docs/ROADMAP.md).
 
-**Last reviewed:** 2026-12-06 · **Open GitHub issues:** none
+**Last reviewed:** 2026-12-26 · **Open GitHub issues:** none
 
 ## Now
 
@@ -10,7 +10,7 @@ Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker s
 
 ## Next (value order)
 
-Product work after **M71** / `0.2.17` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md) §Next steps):
+Product work after **M71** / `0.2.18` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md) §Next steps):
 
 1. **F-Droid submit** — calendar gate only until 2027-02-08; kit is ready.
 2. **Debloat catalog rows** — grow `kiln-first-party-denylist` from maintainer-curated Apache-2.0/CC0 sources only (never UAD-NG / invented ratings).
@@ -19,7 +19,7 @@ Product work after **M71** / `0.2.17` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md
 
 ## Later (content / comms)
 
-- [ ] Stream backup **restore** (SAF/WebDAV) to a temp file instead of full `ByteArray` (symmetric to file-backed backup write)
+- [x] Stream backup **restore** (SAF/WebDAV) to a temp file instead of full `ByteArray` (symmetric to file-backed backup write)
 
 Share drafts in [`SHARE.md`](./SHARE.md) — ship when useful, not blocking releases:
 
@@ -37,6 +37,7 @@ Share drafts in [`SHARE.md`](./SHARE.md) — ship when useful, not blocking rele
 
 ## Done
 
+- [x] Cut **0.2.18** (versionCode 22; tag `v0.2.18`) — ABI-aware GitHub APK pick
 - [x] Cut **0.2.17** (versionCode 20; tag `v0.2.17`) — M71 Kiln-first-party UNSAFE denylist catalog
 - [x] **M71** Cleared debloat import (`m71-cleared-debloat-import`; `kiln-first-party-denylist`; no UAD-NG)
 - [x] Cut **0.2.16** (versionCode 19; tag `v0.2.16`) — M70 `/data/user_de/0` backup
