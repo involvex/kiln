@@ -254,6 +254,20 @@ class ShellAllowlistTest {
     }
 
     @Test
+    fun pm_grant_accepts_safe_permission() {
+        val pkg = "com.example.app"
+        val perm = "android.permission.CAMERA"
+        assertEquals(
+            listOf("pm", "grant", pkg, perm),
+            ShellAllowlist.buildArgv(ShellAllowlist.PM_GRANT, listOf(pkg, perm)),
+        )
+        assertNull(ShellAllowlist.buildArgv(ShellAllowlist.PM_GRANT, listOf(pkg)))
+        assertNull(ShellAllowlist.buildArgv(ShellAllowlist.PM_GRANT, listOf(pkg, "CAMERA;rm")))
+        assertNull(ShellAllowlist.buildArgv(ShellAllowlist.PM_GRANT, listOf("bad;pkg", perm)))
+        assertNull(ShellAllowlist.buildArgv(ShellAllowlist.PM_GRANT, listOf(pkg, perm, "extra")))
+    }
+
+    @Test
     fun appops_set_allowlist_only() {
         val pkg = "com.example.app"
         assertEquals(

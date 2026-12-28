@@ -363,6 +363,29 @@ class DefaultPrivilegedExecutor @Inject constructor(
         }
     }
 
+    override suspend fun grantRuntimePermission(packageName: String, permission: String): Result<Unit> = withContext(ioDispatcher) {
+        if (PrivilegeCapability.FULL_BACKUP !in currentStatus().capabilities) {
+            return@withContext Result.failure("capability_missing:FULL_BACKUP")
+        }
+        if (!ShellAllowlist.isSafePackageName(packageName)) {
+            return@withContext Result.failure("invalid_package")
+        }
+        if (!ShellAllowlist.isSafePermissionName(permission)) {
+            return@withContext Result.failure("invalid_permission")
+        }
+        when (val out = invokeAllowlisted(ShellAllowlist.PM_GRANT, listOf(packageName, permission))) {
+            is Result.Failure -> out
+
+            is Result.Success -> {
+                if (out.value.startsWith("ERR:")) {
+                    Result.failure(out.value)
+                } else {
+                    Result.success(Unit)
+                }
+            }
+        }
+    }
+
     override suspend fun setAppOp(packageName: String, op: String, mode: String): Result<Unit> = withContext(ioDispatcher) {
         if (PrivilegeCapability.MANAGE_APP_OPS !in currentStatus().capabilities) {
             return@withContext Result.failure("capability_missing:MANAGE_APP_OPS")

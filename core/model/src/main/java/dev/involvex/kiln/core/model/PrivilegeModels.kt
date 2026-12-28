@@ -158,6 +158,12 @@ interface PrivilegedExecutor {
     suspend fun revokeRuntimePermission(packageName: String, permission: String): Result<Unit>
 
     /**
+     * Grant a runtime permission via allowlisted `pm grant`.
+     * Requires [PrivilegeCapability.FULL_BACKUP] (ROOT backup restore).
+     */
+    suspend fun grantRuntimePermission(packageName: String, permission: String): Result<Unit>
+
+    /**
      * Set an AppOp via allowlisted `appops set` (fixed op + mode allowlists).
      * Requires [PrivilegeCapability.MANAGE_APP_OPS].
      */
