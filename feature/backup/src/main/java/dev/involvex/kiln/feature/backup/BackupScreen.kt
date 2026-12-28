@@ -757,6 +757,10 @@ private fun userMessage(raw: String): String {
     if (raw.startsWith("restore_queued:")) {
         return stringResource(R.string.backup_msg_restore_queued)
     }
+    if (raw.startsWith("perm_partial:")) {
+        val failed = raw.removePrefix("perm_partial:").toIntOrNull() ?: 0
+        return stringResource(R.string.backup_msg_restore_perm_partial, failed)
+    }
     return errorMessage(raw) ?: raw
 }
 

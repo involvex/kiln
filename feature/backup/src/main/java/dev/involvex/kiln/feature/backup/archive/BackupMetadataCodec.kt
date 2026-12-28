@@ -2,6 +2,7 @@ package dev.involvex.kiln.feature.backup.archive
 
 import dev.involvex.kiln.core.model.BackupArchiveMetadata
 import dev.involvex.kiln.core.model.BackupContentTier
+import dev.involvex.kiln.core.model.RuntimePermissionNames
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -43,6 +44,8 @@ object BackupMetadataCodec {
         val appDataEntry: String? = null,
         val appDeDataEntry: String? = null,
         val targetUserId: Int? = null,
+        val includesRuntimePermissions: Boolean = false,
+        val grantedRuntimePermissions: List<String> = emptyList(),
     ) {
         fun toModel(): BackupArchiveMetadata = BackupArchiveMetadata(
             formatVersion = formatVersion,
@@ -63,6 +66,8 @@ object BackupMetadataCodec {
             appDataEntry = appDataEntry,
             appDeDataEntry = appDeDataEntry,
             targetUserId = targetUserId,
+            includesRuntimePermissions = includesRuntimePermissions,
+            grantedRuntimePermissions = RuntimePermissionNames.sanitize(grantedRuntimePermissions),
         )
 
         companion object {
@@ -85,6 +90,8 @@ object BackupMetadataCodec {
                 appDataEntry = metadata.appDataEntry,
                 appDeDataEntry = metadata.appDeDataEntry,
                 targetUserId = metadata.targetUserId,
+                includesRuntimePermissions = metadata.includesRuntimePermissions,
+                grantedRuntimePermissions = RuntimePermissionNames.sanitize(metadata.grantedRuntimePermissions),
             )
         }
     }

@@ -45,6 +45,13 @@ data class BackupArchiveMetadata(
      * Null = unspecified / current-user default. Does not change Android/data paths.
      */
     val targetUserId: Int? = null,
+    /**
+     * True when this archive captured a ROOT runtime-permission snapshot.
+     * Old archives omit the field and restore as before.
+     */
+    val includesRuntimePermissions: Boolean = false,
+    /** Granted dangerous/runtime permission names at backup time (ROOT / FULL_BACKUP). */
+    val grantedRuntimePermissions: List<String> = emptyList(),
 )
 
 enum class BackupDestinationKind {

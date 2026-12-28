@@ -88,6 +88,7 @@ class BackupArchiveBuilder @Inject constructor(
     ): Pair<File, BackupArchiveMetadata> {
         val includeShared = canIncludeAndroidData()
         val includeAppData = canIncludeAppData()
+        val includeRuntimePermissions = includeAppData
         val shared = if (includeShared) {
             archiveSharedDirs(packageName, stage)
         } else {
@@ -103,6 +104,7 @@ class BackupArchiveBuilder @Inject constructor(
             encrypted = encrypted,
             includeShared = includeShared,
             includeAppData = includeAppData && appDataParts.packed,
+            includeRuntimePermissions = includeRuntimePermissions,
             targetUserId = targetUserId,
         )
         val zipFile = writeZip(detail.apkFiles, metadata, shared, appDataParts.ceTar, appDataParts.deTar, onProduced)
@@ -124,11 +126,13 @@ class BackupArchiveBuilder @Inject constructor(
         encrypted: Boolean,
         includeShared: Boolean,
         includeAppData: Boolean,
+        includeRuntimePermissions: Boolean,
         targetUserId: Int?,
     ): BackupArchiveMetadata {
-        val formatVersion = if (encrypted || shared.included || includeAppData) FORMAT_V2 else FORMAT_V1
+        val needsV2 = encrypted || shared.included || includeAppData
+        val formatVersion = if (needsV2 || includeRuntimePermissions) FORMAT_V2 else FORMAT_V1
         val contentTier = when {
-            includeAppData -> BackupContentTier.ROOT
+            includeRuntimePermissions || includeAppData -> BackupContentTier.ROOT
             includeShared -> BackupContentTier.SHIZUKU
             else -> BackupContentTier.NONE
         }
@@ -151,6 +155,12 @@ class BackupArchiveBuilder @Inject constructor(
             appDataEntry = appDataTar?.let { BackupMetadataCodec.APP_DATA_ENTRY },
             appDeDataEntry = appDeDataTar?.let { BackupMetadataCodec.APP_DE_DATA_ENTRY },
             targetUserId = targetUserId,
+            includesRuntimePermissions = includeRuntimePermissions,
+            grantedRuntimePermissions = if (includeRuntimePermissions) {
+                detail.grantedRuntimePermissions
+            } else {
+                emptyList()
+            },
         )
     }
 

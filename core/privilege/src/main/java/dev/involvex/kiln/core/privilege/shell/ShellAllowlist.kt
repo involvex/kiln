@@ -3,6 +3,7 @@ package dev.involvex.kiln.core.privilege.shell
 import dev.involvex.kiln.core.model.AndroidSharedRoot
 import dev.involvex.kiln.core.model.BackgroundControlsOps
 import dev.involvex.kiln.core.model.PermissionAppOpsAllowlist
+import dev.involvex.kiln.core.model.RuntimePermissionNames
 
 /**
  * Fixed allowlist for privileged shell invocations.
@@ -26,6 +27,7 @@ object ShellAllowlist {
     const val PM_SUSPEND = "pm_suspend"
     const val PM_UNSUSPEND = "pm_unsuspend"
     const val PM_REVOKE = "pm_revoke"
+    const val PM_GRANT = "pm_grant"
     const val APPOPS_SET = "appops_set"
     const val APPOPS_GET = "appops_get"
     const val DEVICEIDLE_WHITELIST = "deviceidle_whitelist"
@@ -67,7 +69,6 @@ object ShellAllowlist {
     const val TOP_ONCE = "top_once"
 
     private val PACKAGE_NAME = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
-    private val PERMISSION_NAME = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
 
     /** Component class: absolute, relative (`.Foo`), or inner (`Foo$Bar`). */
     private val COMPONENT_CLASS = Regex("^[a-zA-Z_.][a-zA-Z0-9_$.]*$")
@@ -210,16 +211,9 @@ object ShellAllowlist {
             }
         }
 
-        PM_REVOKE -> {
-            val packageName = args.getOrNull(0) ?: return null
-            val permission = args.getOrNull(1) ?: return null
-            if (args.size != 2) return null
-            if (!isSafePackageName(packageName) || !isSafePermissionName(permission)) {
-                null
-            } else {
-                listOf("pm", "revoke", packageName, permission)
-            }
-        }
+        PM_REVOKE -> buildPermissionGrantRevokeArgv(args, grant = false)
+
+        PM_GRANT -> buildPermissionGrantRevokeArgv(args, grant = true)
 
         APPOPS_SET -> {
             val packageName = args.getOrNull(0) ?: return null
@@ -429,7 +423,7 @@ object ShellAllowlist {
         return COMPONENT_CLASS.matches(value)
     }
 
-    fun isSafePermissionName(value: String): Boolean = value.length in 8..255 && PERMISSION_NAME.matches(value)
+    fun isSafePermissionName(value: String): Boolean = RuntimePermissionNames.isSafe(value)
 
     fun isAllowedAppOp(value: String): Boolean = value in ALLOWED_APP_OPS
 
@@ -468,6 +462,15 @@ object ShellAllowlist {
 
     /** User-0 device-encrypted credential-encrypted sibling of [APP_DATA_ROOT]. */
     private const val APP_DE_DATA_ROOT = "/data/user_de/0"
+
+    /** Builds `pm grant|revoke <pkg> <permission>` from validated tokens. */
+    private fun buildPermissionGrantRevokeArgv(args: List<String>, grant: Boolean): List<String>? {
+        val packageName = args.getOrNull(0) ?: return null
+        val permission = args.getOrNull(1) ?: return null
+        if (args.size != 2) return null
+        if (!isSafePackageName(packageName) || !isSafePermissionName(permission)) return null
+        return listOf("pm", if (grant) "grant" else "revoke", packageName, permission)
+    }
 
     /**
      * Builds `pm enable|disable --user N package/class` from validated tokens.

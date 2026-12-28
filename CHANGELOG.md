@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- ROOT backups snapshot granted runtime permissions in `metadata.json` and restore them with allowlisted `pm grant` after install (per-permission failures do not abort the rest of restore)
+
 ## [0.2.19] — 2026-12-26
 
 ### Added

@@ -10,7 +10,7 @@ Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker s
 
 ## Next (value order)
 
-Product work after **M71** / `0.2.19` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md) §Next steps):
+Product work after **M72** / `0.2.19` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md) §Next steps):
 
 1. **F-Droid submit** — calendar gate only until 2027-02-08; kit is ready.
 2. **Debloat catalog rows** — grow `kiln-first-party-denylist` from maintainer-curated Apache-2.0/CC0 sources only (never UAD-NG / invented ratings).
