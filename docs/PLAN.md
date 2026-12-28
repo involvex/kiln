@@ -174,9 +174,9 @@ Die UI fragt nie „ist Shizuku da?", sondern `capabilities: Set<Capability>` au
 | SHIZUKU (shell)     | APK + `Android/data` + `Android/obb` (Zugriff als shell-UID); App-Daten in `/data/data` nur bei Apps, die selbst Backup erlauben |
 | ROOT / Shizuku-Root | Volles Backup `/data/data` + `/data/user_de/0` (Nutzer 0) + Berechtigungen; Restore mit korrektem Owner/SELinux-Kontext (`restorecon`) |
 
-- Format: zip + `metadata.json` (Paket, Version, Signatur, Zeit, Tier); optional AES-GCM (Passwort/PBKDF2) → **M40**; ROOT CE → **M67**; ROOT DE → **M70**
+- Format: zip + `metadata.json` (Paket, Version, Signatur, Zeit, Tier); optional AES-GCM (Passwort/PBKDF2) → **M40**; ROOT CE → **M67**; ROOT DE → **M70**; ROOT runtime permission grants → **M72**
 - Ziel: SAF-Ordner mit keep-N Rotation → **M40**; WebDAV (HTTPS) → **M66**; Cloudflare R2 (S3) weiterhin deferred
-- Restore-Reihenfolge: APK installieren → `force-stop` → CE/DE Daten entpacken → Owner/Kontext setzen
+- Restore-Reihenfolge: APK installieren → `force-stop` → CE/DE Daten entpacken → Owner/Kontext setzen → aufgezeichnete Laufzeit-Berechtigungen per allowlistetem `pm grant` erneut erteilen
 - Realistisch: Vollständige Datenbackups ohne Root sind **nicht** zuverlässig machbar. Die UI muss das klar kommunizieren. Referenz: Neo Backup, Swift Backup, AppManager
 
 ### 4.7 Termux-Integration (optional, `feature:termux`, Feature-Flag)
@@ -493,3 +493,4 @@ Priorität: **P1** = nach M6 sinnvoll, **P2** = nach M10, **P3** = nur bei Bedar
 58. Cut **0.2.17** (versionCode 20) → Done (`v0.2.17`)
 59. Cut **0.2.18** (versionCode 22) → Done (`v0.2.18`; ABI-aware GitHub APK pick)
 60. Cut **0.2.19** (versionCode 23) → Done (`v0.2.19`; cache clear + file-backed backup write/restore)
+61. **M72** ROOT runtime permission-state backup/restore → Done (`m72-root-permission-backup`; snapshot in `metadata.json`; restore via allowlisted `pm grant`)

@@ -24,7 +24,7 @@ In one app (no Play Services, no analytics):
 - Multi-repo **F-Droid index** clients plus **GitHub / GitLab / Codeberg** release sources, with signature-aware updates (never auto-install on signer mismatch; auto-install off by default)
 - APK inspect / split install / merge / resign tooling
 - Storage cleanup with trash + treemap of large consumers
-- Backup / restore (`.kilnbackup.zip`, optional AES-GCM; SAF + HTTPS WebDAV; optional Shizuku Android/data+obb; optional Magisk `/data/data`)
+- Backup / restore (`.kilnbackup.zip`, optional AES-GCM; SAF + HTTPS WebDAV; optional Shizuku Android/data+obb; optional Magisk `/data/data` + runtime permission grants)
 - Debloat with snapshots / denylist (Kiln-first-party UNSAFE hard-denylist catalog; other packages UNKNOWN + expert mode; no UAD-NG)
 - Optional Shizuku: silent install, component toggles, process/diagnostics dumps, dual-user census
 - Optional Termux `RUN_COMMAND` hooks (off by default)

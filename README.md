@@ -4,7 +4,7 @@ All-in-one package, APK, and storage manager for Android (`dev.involvex.kiln`).
 
 - **Package:** `dev.involvex.kiln`
 - **License:** [Apache-2.0](./LICENSE)
-- **Status:** `0.2.19` + **M71** Kiln-first-party UNSAFE debloat catalog. **M69** F-Droid refile prep (submit after ≈2027-02-08). Primary install: GitHub Releases + Obtainium. See [ROADMAP.md](./ROADMAP.md) · [docs/STORE.md](./docs/STORE.md)
+- **Status:** `0.2.19` + **M72** ROOT runtime permission backup (unreleased). **M71** Kiln-first-party UNSAFE debloat catalog. **M69** F-Droid refile prep (submit after ≈2027-02-08). Primary install: GitHub Releases + Obtainium. See [ROADMAP.md](./ROADMAP.md) · [docs/STORE.md](./docs/STORE.md)
 - **Version:** `0.2.19` (versionCode 23)
 
 Kiln unifies F-Droid/GitHub sources, APK tools, app backup, storage cleanup, optional debloat, optional Termux hooks, and F-Droid catalog discovery. Privileged actions run through Shizuku/ShizukuPlus or Root when available; Tier NONE stays useful without them.
@@ -51,7 +51,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 :feature:onboarding       Auto-match + Shizuku setup assistant (A→D)
 :feature:storage          StorageStats analyzer + cache clear (usage access)
 :feature:debloat          Debloat (denylist, snapshot, disable/restore)
-:feature:backup           .kilnbackup.zip (SAF tree + keep-N; Shizuku Android/data+obb; optional AES-GCM) + restore via InstallQueue
+:feature:backup           .kilnbackup.zip (SAF tree + keep-N; Shizuku Android/data+obb; ROOT /data/data + user_de + runtime grants; optional AES-GCM) + restore via InstallQueue
 :feature:termux           Optional RUN_COMMAND (feature flag, configurable packageId)
 :feature:settings         Category hub (Appearance, Updates+GitHub PAT, Network, Tools incl. Device diagnostics, …); background-update / automation / maintenance prefs
 :feature:maintenance      Scheduled maintenance WorkManager + run protocol
