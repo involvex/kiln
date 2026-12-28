@@ -45,7 +45,38 @@ class BackupMetadataCodecTest {
         val decoded = BackupMetadataCodec.decode(legacy)
         assertEquals(null, decoded.targetUserId)
         assertEquals(null, decoded.appDeDataEntry)
+        assertEquals(false, decoded.includesRuntimePermissions)
+        assertEquals(emptyList<String>(), decoded.grantedRuntimePermissions)
         assertEquals("dev.involvex.demo", decoded.packageName)
+    }
+
+    @Test
+    fun encode_decode_preserves_runtime_permissions() {
+        val original = BackupArchiveMetadata(
+            packageName = "dev.involvex.demo",
+            label = "Demo",
+            versionName = "0.3.0",
+            versionCode = 3,
+            signerSha256 = listOf("AB:CD"),
+            tier = BackupContentTier.ROOT,
+            createdAtEpochMs = 7L,
+            includesAppData = true,
+            includesAndroidData = false,
+            apkEntries = listOf("base.apk"),
+            hasSplits = false,
+            includesRuntimePermissions = true,
+            grantedRuntimePermissions = listOf(
+                "android.permission.CAMERA",
+                "android.permission.RECORD_AUDIO",
+            ),
+        )
+        val decoded = BackupMetadataCodec.decode(BackupMetadataCodec.encode(original))
+        assertEquals(original, decoded)
+        assertEquals(true, decoded.includesRuntimePermissions)
+        assertEquals(
+            listOf("android.permission.CAMERA", "android.permission.RECORD_AUDIO"),
+            decoded.grantedRuntimePermissions,
+        )
     }
 
     @Test

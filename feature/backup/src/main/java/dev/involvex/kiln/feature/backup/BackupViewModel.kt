@@ -436,7 +436,7 @@ class BackupViewModel @Inject constructor(
                     pendingRemoteHref = null
                     rememberedTargetUserId = null
                     _uiState.update {
-                        it.copy(busy = false, message = "restore_queued:${result.value}")
+                        it.copy(busy = false, message = restoreSuccessMessage(result.value))
                     }
                 }
             }
@@ -477,7 +477,7 @@ class BackupViewModel @Inject constructor(
                     pendingRemoteHref = null
                     rememberedTargetUserId = null
                     _uiState.update {
-                        it.copy(busy = false, message = "restore_queued:${result.value}")
+                        it.copy(busy = false, message = restoreSuccessMessage(result.value))
                     }
                 }
             }
@@ -485,6 +485,8 @@ class BackupViewModel @Inject constructor(
     }
 
     fun consumeMessage() = _uiState.update { it.copy(message = null) }
+
+    private fun restoreSuccessMessage(value: String): String = if (value.startsWith("perm_partial:")) value else "restore_queued:$value"
 
     private fun beginBackupOrUserConfirm(packageName: String, password: CharArray?) {
         viewModelScope.launch {

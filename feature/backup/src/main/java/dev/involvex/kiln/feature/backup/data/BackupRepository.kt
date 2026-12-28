@@ -366,6 +366,14 @@ class BackupRepository @Inject constructor(
                         appDeDataTar = extracted.appDeDataTar,
                     )
                 }
+                val permissionFailures = if (meta.includesRuntimePermissions && canIncludeAppData()) {
+                    restoreRuntimePermissionsAfterInstall(
+                        packageName = meta.packageName,
+                        recorded = meta.grantedRuntimePermissions,
+                    )
+                } else {
+                    0
+                }
                 activityLog.record(
                     ActivityLogEvents.create(
                         type = ActivityLogType.RESTORE,
@@ -375,10 +383,18 @@ class BackupRepository @Inject constructor(
                         versionName = meta.versionName,
                         versionCode = meta.versionCode,
                         refId = queued.value,
-                        detailKey = buildUserDetailKey(resolvedUserId, currentUserId, failureDetail = null),
+                        detailKey = buildUserDetailKey(
+                            resolvedUserId,
+                            currentUserId,
+                            failureDetail = if (permissionFailures > 0) "perm_fail:$permissionFailures" else null,
+                        ),
                     ),
                 )
-                queued
+                if (permissionFailures > 0) {
+                    Result.success("perm_partial:$permissionFailures")
+                } else {
+                    queued
+                }
             }
         }
     }
@@ -494,6 +510,24 @@ class BackupRepository @Inject constructor(
         } finally {
             stage.deleteRecursively()
         }
+    }
+
+    private suspend fun restoreRuntimePermissionsAfterInstall(packageName: String, recorded: List<String>): Int {
+        waitUntilInstalled(packageName, timeoutMs = INSTALL_WAIT_TIMEOUT_MS)
+        val report = BackupPermissionRestore.grantRecorded(
+            packageName = packageName,
+            recorded = recorded,
+        ) { pkg, permission ->
+            privilegedExecutor.grantRuntimePermission(pkg, permission)
+        }
+        if (report.failed.isNotEmpty()) {
+            Timber.w(
+                "runtime permission restore incomplete for %s: %d failed",
+                packageName,
+                report.failed.size,
+            )
+        }
+        return report.failed.size
     }
 
     private suspend fun waitUntilInstalled(packageName: String, timeoutMs: Long) {
