@@ -494,3 +494,4 @@ Priorität: **P1** = nach M6 sinnvoll, **P2** = nach M10, **P3** = nur bei Bedar
 59. Cut **0.2.18** (versionCode 22) → Done (`v0.2.18`; ABI-aware GitHub APK pick)
 60. Cut **0.2.19** (versionCode 23) → Done (`v0.2.19`; cache clear + file-backed backup write/restore)
 61. **M72** ROOT runtime permission-state backup/restore → Done (`m72-root-permission-backup`; snapshot in `metadata.json`; restore via allowlisted `pm grant`)
+62. Cut **0.2.20** (versionCode 24) → Done (`v0.2.20`; M72 ROOT runtime permission backup)
