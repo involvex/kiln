@@ -2,11 +2,11 @@
 
 ## Audience
 
-Sideload / Obtainium users who want the first license-cleared debloat catalog (hard-denylist UNSAFE rows) after 0.2.16’s DE backup.
+Sideload / Obtainium users who restore apps from ROOT backups and want runtime permission grants restored with the archive.
 
 ## Announcement
 
-**Kiln 0.2.17** is out: first cleared debloat catalog — Kiln-first-party `kiln-first-party-denylist` marks hard-denylist packages (and Kiln itself) as **UNSAFE**. No UAD-NG import; other packages stay UNKNOWN + expert mode. Install from [GitHub Releases](https://github.com/involvex/kiln/releases/tag/v0.2.17) or Obtainium → `https://github.com/involvex/kiln`.
+**Kiln 0.2.20** is out: ROOT backups snapshot granted runtime permissions in `metadata.json` and restore them with allowlisted `pm grant` after install. Per-permission failures do not abort the rest of restore. Install from [GitHub Releases](https://github.com/involvex/kiln/releases/tag/v0.2.20) or Obtainium → `https://github.com/involvex/kiln`.
 
 ## Free channels (pick one)
 
