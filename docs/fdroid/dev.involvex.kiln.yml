@@ -18,10 +18,10 @@ RepoType: git
 Repo: https://github.com/involvex/kiln.git
 
 Builds:
-  - versionName: 0.2.15
-    versionCode: 18
-    # Full commit SHA for tag v0.2.15 (template forbids tag/branch in commit:).
-    commit: 483d86695aae62bdd2f2e7fd2325680a317ae456
+  - versionName: 0.2.20
+    versionCode: 24
+    # Full commit SHA for tag v0.2.20 (template forbids tag/branch in commit:).
+    commit: afa673b80137e6e20c9aaec5fd3f8fb50eb68b18
     gradle:
       - yes
     output: app/build/outputs/apk/release/app-release.apk
@@ -44,5 +44,5 @@ AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[\d.]+$
 UpdateCheckData: 
   build-logic/convention/src/main/kotlin/dev/involvex/kiln/convention/KilnAndroid.kt|VERSION_CODE\s*=\s*(\d+)|.|versionName\s*=\s*"([^"]+)"
-CurrentVersion: 0.2.15
-CurrentVersionCode: 18
+CurrentVersion: 0.2.20
+CurrentVersionCode: 24

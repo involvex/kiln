@@ -23,7 +23,8 @@ Product work after **M72** / `0.2.20` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md
 
 Share drafts in [`SHARE.md`](./SHARE.md) — ship when useful, not blocking releases:
 
-- [ ] Share M71 cleared debloat catalog (most recent feature)
+- [ ] Share M72 ROOT runtime permission backup (most recent feature)
+- [ ] Share M71 cleared debloat catalog
 - [ ] Share M70 ROOT `/data/user_de/0` backup
 - [ ] Share M69 F-Droid refile prep
 - [ ] Share M68 debloat license gate
