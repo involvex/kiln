@@ -2,7 +2,7 @@
 
 Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker stay in [`docs/PLAN.md`](./docs/PLAN.md) and [`docs/ROADMAP.md`](./docs/ROADMAP.md).
 
-**Last reviewed:** 2026-12-30 · **Open GitHub issues:** none
+**Last reviewed:** 2026-12-31 · **Open GitHub issues:** none
 
 ## Now
 
@@ -13,9 +13,8 @@ Hobby ship loop for Cursor `/ship-roadmap`. Architecture and milestone tracker s
 Product work after **M72** / `0.2.20` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md) §Next steps):
 
 1. **F-Droid submit** — calendar gate only until 2027-02-08; kit is ready.
-2. **Debloat catalog rows** — grow `kiln-first-party-denylist` from maintainer-curated Apache-2.0/CC0 sources only (never UAD-NG / invented ratings).
-3. **Optional** — Kiln-Config Cloudflare sync (PLAN §12; not scheduled).
-4. **Low** — HyperOS M1–M8 regression checklist (ad hoc; not a release gate).
+2. **Optional** — Kiln-Config Cloudflare sync (PLAN §12; not scheduled).
+3. **Low** — HyperOS M1–M8 regression checklist (ad hoc; not a release gate).
 
 ## Later (content / comms)
 
@@ -24,6 +23,7 @@ Product work after **M72** / `0.2.20` (see [`docs/ROADMAP.md`](./docs/ROADMAP.md
 Share drafts in [`SHARE.md`](./SHARE.md) — ship when useful, not blocking releases:
 
 - [ ] Share M72 ROOT runtime permission backup (most recent feature)
+- [ ] Share M73 debloat catalog expansion (catalog v3)
 - [ ] Share M71 cleared debloat catalog
 - [ ] Share M70 ROOT `/data/user_de/0` backup
 - [ ] Share M69 F-Droid refile prep
@@ -38,6 +38,7 @@ Share drafts in [`SHARE.md`](./SHARE.md) — ship when useful, not blocking rele
 
 ## Done
 
+- [x] **M73** Debloat catalog expansion (`m73-debloat-catalog-expansion`; catalog v3, 30 first-party UNSAFE rows; no UAD-NG)
 - [x] Cut **0.2.20** (versionCode 24; tag `v0.2.20`) — M72 ROOT runtime permission backup
 - [x] Cut **0.2.19** (versionCode 23; tag `v0.2.19`) — Settings cache clear + file-backed backup write/restore
 - [x] Cut **0.2.18** (versionCode 22; tag `v0.2.18`) — ABI-aware GitHub APK pick

@@ -27,4 +27,10 @@ M71 ships a Kiln-first-party curated catalog (source: kiln-first-party-denylist)
 under Apache-2.0. Rows are UNSAFE only and mirror ProtectedPackages.HARD_PACKAGES
 plus Kiln itself (PLAN §4.10 hard denylist). Not derived from UAD-NG or any
 OEM “safe to remove” list. Asset: feature/debloat/src/main/assets/debloat-db.json.
+
+M73 (catalog v3) adds Kiln-first-party UNSAFE rows for AOSP platform providers
+and core services (contacts/telephony/calendar/downloads/media providers,
+KeyChain, Bluetooth, NFC, NetworkStack, tethering, cell broadcast). Package
+identities follow AOSP platform packages (Apache-2.0); no third-party rating
+data is bundled and no package is marked safe to remove.
 -------------------------------------------------------------------------------
