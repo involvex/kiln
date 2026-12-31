@@ -275,7 +275,7 @@ Je nach Android-Version/ROM lehnt das System manche Pakete ab (`SecurityExceptio
 }
 ```
 
-- Bewertungen **nicht erfinden**: Cursor/AI darf Ratings nicht aus dem Gedächtnis generieren. Startdatenbank klein halten und aus einer geprüften Quelle ableiten. **M68:** UAD-NG `uad_lists.json` ist **GPL-3.0** und für Kiln **nicht freigegeben** (`docs/reference.md`). **M71:** Kiln-first-party Quelle `kiln-first-party-denylist` (Apache-2.0, `NOTICE`) — nur **UNSAFE**-Zeilen 1:1 zu `ProtectedPackages.HARD_PACKAGES` + Kiln selbst; keine erfundenen OEM-„sicher entfernen"-Ratings. Unbekannte Pakete = Rating „UNBEKANNT", keine Aktion ohne Expertenmodus.
+- Bewertungen **nicht erfinden**: Cursor/AI darf Ratings nicht aus dem Gedächtnis generieren. Startdatenbank klein halten und aus einer geprüften Quelle ableiten. **M68:** UAD-NG `uad_lists.json` ist **GPL-3.0** und für Kiln **nicht freigegeben** (`docs/reference.md`). **M71:** Kiln-first-party Quelle `kiln-first-party-denylist` (Apache-2.0, `NOTICE`) — nur **UNSAFE**-Zeilen 1:1 zu `ProtectedPackages.HARD_PACKAGES` + Kiln selbst; keine erfundenen OEM-„sicher entfernen"-Ratings. **M73:** Katalog v3 (30 Zeilen) mit +14 AOSP-Plattform-Zeilen (Contacts-/Telephony-/Calendar-/Downloads-/Media-Provider, KeyChain, Bluetooth, NFC, NetworkStack, Tethering, Cell Broadcast) 1:1 in `ProtectedPackages.HARD_PACKAGES`; weiterhin nur **UNSAFE**. Unbekannte Pakete = Rating „UNBEKANNT", keine Aktion ohne Expertenmodus.
 - Filter: Vendor, Kategorie, Rating, „aktuell aktiv/deaktiviert/entfernt", Suche.
 
 **Sicherheitsnetze (Pflicht, ohne diese nicht ausliefern)**
@@ -495,3 +495,4 @@ Priorität: **P1** = nach M6 sinnvoll, **P2** = nach M10, **P3** = nur bei Bedar
 60. Cut **0.2.19** (versionCode 23) → Done (`v0.2.19`; cache clear + file-backed backup write/restore)
 61. **M72** ROOT runtime permission-state backup/restore → Done (`m72-root-permission-backup`; snapshot in `metadata.json`; restore via allowlisted `pm grant`)
 62. Cut **0.2.20** (versionCode 24) → Done (`v0.2.20`; M72 ROOT runtime permission backup)
+63. **M73** Debloat-Katalog-Ausbau (ROADMAP Next #2) → Done (`m73-debloat-catalog-expansion`; Katalog v3, 30 UNSAFE-Zeilen, kein UAD-NG)

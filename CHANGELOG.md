@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **M73** Debloat catalog v3: 14 additional Kiln-first-party UNSAFE rows for AOSP platform providers and core services (contacts/telephony/calendar/downloads/media providers, KeyChain, Bluetooth, NFC, NetworkStack, tethering, cell broadcast), mirrored 1:1 in the hard denylist (30 rows total); no UAD-NG, no invented “safe to remove” ratings — unlisted packages stay UNKNOWN
+
 ## [0.2.20] — 2026-12-30
 
 ### Added

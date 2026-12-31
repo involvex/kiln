@@ -47,7 +47,7 @@ Keep reference checkouts **outside** this repository. Do not commit machine-loca
 
 - **Source id:** `kiln-first-party-denylist` in `feature/debloat/src/main/assets/debloat-db.json`
 - **SPDX:** Apache-2.0 (same as Kiln; authored in-tree)
-- **Provenance:** Rows are **UNSAFE only** and 1:1 with `ProtectedPackages.HARD_PACKAGES` plus `dev.involvex.kiln` (PLAN §4.10 hard denylist / kiln_self). Descriptions state why Kiln blocks the package — not OEM bloat advice.
+- **Provenance:** Rows are **UNSAFE only** and 1:1 with `ProtectedPackages.HARD_PACKAGES` plus `dev.involvex.kiln` (PLAN §4.10 hard denylist / kiln_self). Descriptions state why Kiln blocks the package — not OEM bloat advice. **M73 (catalog v3, 30 rows):** added AOSP platform packages whose removal breaks core Android services — the `com.android.providers.*` platform providers (contacts, telephony, calendar, downloads, media module ≥ API 30 / legacy ≤29), KeyChain, Bluetooth (AOSP + Google), NFC, NetworkStack, tethering, and cell broadcast (service ≥ API 31 / legacy receiver ≤30) for emergency alerts. Package identities are verifiable in AOSP (`packages/providers/*`, `packages/apps/KeyChain`/`Nfc`, Bluetooth/NetworkStack/Tethering/CellBroadcast mainline modules; Apache-2.0) — Kiln adds no third-party data and no “safe to remove” advice.
 - **Attribution:** root `NOTICE` (Debloat catalog section)
 - **Not included:** RECOMMENDED / ADVANCED / EXPERT OEM “safe to remove” ratings. Unlisted installed packages stay **UNKNOWN** (expert mode). A future PR may add maintainer-authored or third-party Apache-2.0/CC0/dual-licensed rows with SPDX + NOTICE updates; never invent ratings from memory; never import UAD-NG.
 

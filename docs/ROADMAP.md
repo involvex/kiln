@@ -2,7 +2,7 @@
 
 Living milestone tracker. Architecture and feature specs stay in [`PLAN.md`](./PLAN.md). Agent rules: [`../AGENTS.md`](../AGENTS.md).
 
-**Current status:** App version **0.2.20** (code 24), tag `v0.2.20`. **M72** ROOT runtime permission backup shipped. **M71** Kiln-first-party UNSAFE debloat catalog shipped. **M69** F-Droid kit ready (submit on/after **2027-02-08**). Next Now: F-Droid fdroiddata MR. Store: GitHub Releases + Obtainium. IzzyOnDroid declined ([repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948)); F-Droid [!58920](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/58920) closed (age / uniqueness / template).
+**Current status:** App version **0.2.20** (code 24), tag `v0.2.20`. **M72** ROOT runtime permission backup shipped. **M71** Kiln-first-party UNSAFE debloat catalog shipped; **M73** grows it to catalog v3 (30 UNSAFE rows: AOSP platform providers/core services). **M69** F-Droid kit ready (submit on/after **2027-02-08**). Next Now: F-Droid fdroiddata MR. Store: GitHub Releases + Obtainium. IzzyOnDroid declined ([repodata#948](https://codeberg.org/IzzyOnDroid/repodata/issues/948)); F-Droid [!58920](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/58920) closed (age / uniqueness / template).
 
 **License:** Apache-2.0 · **Package:** `dev.involvex.kiln`
 
@@ -87,6 +87,7 @@ Living milestone tracker. Architecture and feature specs stay in [`PLAN.md`](./P
 | **M70** | ROOT `/data/user_de/0` backup | Done | [`prompts/M70-user-de-backup.md`](./prompts/M70-user-de-backup.md) · `m70-user-de-backup` | Pack/restore `app_de_data.tar` beside CE; user 0 only; independent skip |
 | **M71** | Cleared debloat import | Done | [`prompts/M71-cleared-debloat-import.md`](./prompts/M71-cleared-debloat-import.md) · `m71-cleared-debloat-import` | Kiln-first-party UNSAFE denylist rows; no UAD-NG; UNKNOWN for unlisted |
 | **M72** | ROOT runtime permission backup | Done | `m72-root-permission-backup` | Snapshot granted runtime permissions in `metadata.json`; restore via allowlisted `pm grant` |
+| **M73** | Debloat catalog expansion | Done | [`prompts/M73-debloat-catalog-expansion.md`](./prompts/M73-debloat-catalog-expansion.md) · `m73-debloat-catalog-expansion` | Catalog v3: 30 first-party UNSAFE rows (AOSP platform providers/core services) 1:1 with hard denylist + Kiln; no UAD-NG; no invented ratings |
 
 ---
 
@@ -162,7 +163,7 @@ Update after each milestone. Tier = active `PrivilegedExecutor`.
 | Storage / cleaner | ✅ **M62** squarified treemap of largest consumers (apps + scanned leftovers/orphans/large files); APK leftovers; **M48** large files (≥50MB) + same-size/hash duplicates; `.kiln-trash` undo/purge (14d maintenance prune); orphan Android/data+obb; cache clear | NONE / SHIZUKU (`CLEAR_CACHE`, `ACCESS_ANDROID_DATA`) |
 | APK tools (inspect / compare / resign / merge) | ✅ M29 inspect+compare; ✅ M31 resign + split export; ✅ M35 universal merge (#56) | NONE |
 | Freeze / hibernate | ✅ M36 (#58) — `pm suspend`/`unsuspend`; Settings list (separate from Debloat); **M56** optional census user | ≥ SHIZUKU (`DEBLOAT`) |
-| Debloat | ✅ Settings entry; denylist; snapshot; disable/enable/user-uninstall via privilege; **M57** optional census user; **M63** catalog pipeline; **M68** UAD-NG GPL not cleared; **M71** Kiln-first-party UNSAFE hard-denylist rows (`kiln-first-party-denylist`; unlisted = UNKNOWN + expert mode) | ≥ SHIZUKU |
+| Debloat | ✅ Settings entry; denylist; snapshot; disable/enable/user-uninstall via privilege; **M57** optional census user; **M63** catalog pipeline; **M68** UAD-NG GPL not cleared; **M71** Kiln-first-party UNSAFE hard-denylist rows; **M73** catalog v3 grows to 30 UNSAFE rows (AOSP platform providers/core services) (`kiln-first-party-denylist`; unlisted = UNKNOWN + expert mode) | ≥ SHIZUKU |
 | Backup (APK) | ✅ `.kilnbackup.zip`; **M40** SAF tree + keep-N; **M66** HTTPS WebDAV; Shizuku Android/data+obb when capable; **M67** ROOT `/data/data` (`app_data.tar`); **M70** ROOT `/data/user_de/0` (`app_de_data.tar`, Magisk opt-in; user 0); **M72** ROOT runtime permission grants in `metadata.json` + restore `pm grant`; optional AES-GCM; **M49** restore installs all split APKs; **M58** optional restore `--user N` + backup user tag; large backups stream via cache file (plain + encrypted write and restore paths) | NONE (APK) / SHIZUKU (`ACCESS_ANDROID_DATA`) / ROOT (`FULL_BACKUP`) |
 | Background auto-update | ✅ Settings hub → Updates; 12h / daily / weekly PeriodicWork; notify-only default; optional auto-enqueue for signatureMatches; global + per-app cooldown; APK rollback keep-N (1–5); ignored-updates overview; GitHub PAT under Updates | NONE (+ network; silent install/downgrade if SHIZUKU) |
 | Repo priority | ✅ Sources ↑↓ reorder; `ensureKnownRepos` preserves user priority; Auto-match / update conflict tie-break | NONE |
@@ -254,7 +255,7 @@ Code merged via [#13](https://github.com/involvex/kiln/pull/13). Needs Shizuku/S
 - [ ] Disable ≥3 harmless test packages, re-enable them; per-package failures do not abort the batch
 - [ ] UNKNOWN packages require expert mode + typed `I UNDERSTAND` / `ICH VERSTEHE`
 - [ ] Default action is disable, not uninstall-for-user
-- [x] No invented OEM ratings; **M71** Kiln-first-party UNSAFE hard-denylist rows only (`kiln-first-party-denylist`)
+- [x] No invented OEM ratings; **M71/M73** Kiln-first-party UNSAFE rows only (catalog v3, 30 rows; `kiln-first-party-denylist`)
 
 ---
 
@@ -381,8 +382,8 @@ flowchart LR
 ```
 
 1. Submit F-Droid fdroiddata MR on/after **2027-02-08** ([STORE.md](./STORE.md), [fdroid/](./fdroid/)).
-2. Optional later: maintainer-authored or Apache-2.0/CC0 OEM “safe to remove” rows (never invent; never UAD-NG).
-3. Done recently: **M72** ROOT runtime permission backup; **M71** Kiln-first-party UNSAFE catalog; **M70** ROOT `/data/user_de/0`; **M69** F-Droid prep.
+2. Optional later: maintainer-authored or Apache-2.0/CC0 OEM “safe to remove” rows (never invent; never UAD-NG) — **M73** shipped the UNSAFE-only platform expansion; RECOMMENDED/ADVANCED rows still wait on a cleared source.
+3. Done recently: **M73** debloat catalog v3 (30 UNSAFE rows); **M72** ROOT runtime permission backup; **M71** Kiln-first-party UNSAFE catalog; **M70** ROOT `/data/user_de/0`; **M69** F-Droid prep.
 
 ---
 

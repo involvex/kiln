@@ -1,7 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "source": "kiln-first-party-denylist",
-  "notes": "M71: Kiln-first-party curated rows. Every package is UNSAFE and mirrors ProtectedPackages.HARD_PACKAGES plus Kiln itself (PLAN §4.10 hard denylist). Not derived from UAD-NG (GPL-3.0). No OEM “safe to remove” ratings — those stay UNKNOWN until a cleared third-party or maintainer-authored RECOMMENDED/ADVANCED source lands. See docs/reference.md and NOTICE.",
+  "notes": "M71/M73: Kiln-first-party curated rows. Every package is UNSAFE and mirrors ProtectedPackages.HARD_PACKAGES plus Kiln itself (PLAN §4.10 hard denylist). M73 adds AOSP platform provider and core-service packages (contacts/telephony/calendar/downloads/media providers, KeyChain, Bluetooth/NFC/NetworkStack/Tethering, cell broadcast) whose removal breaks core Android services — protective UNSAFE rows only, no OEM “safe to remove” advice. Not derived from UAD-NG (GPL-3.0). Unlisted packages stay UNKNOWN until a cleared third-party or maintainer-authored RECOMMENDED/ADVANCED source lands. See docs/reference.md and NOTICE.",
   "packages": [
     {
       "pkg": "dev.involvex.kiln",
@@ -137,6 +137,136 @@
       "rating": "UNSAFE",
       "description": "Settings provider. Hard denylist — system settings content provider.",
       "breaks": ["Settings.Secure/System/Global storage"]
+    },
+    {
+      "pkg": "com.android.providers.contacts",
+      "label": "Contacts Provider",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Contacts provider. Hard denylist — contact storage and sync for dialer, messaging, and account-linked apps (AOSP platform provider).",
+      "breaks": ["contacts storage", "contact sync", "caller ID lookup"]
+    },
+    {
+      "pkg": "com.android.providers.telephony",
+      "label": "Telephony Provider",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Telephony provider. Hard denylist — SMS/MMS message storage (AOSP platform provider).",
+      "breaks": ["SMS/MMS storage", "messaging history"]
+    },
+    {
+      "pkg": "com.android.providers.calendar",
+      "label": "Calendar Provider",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Calendar provider. Hard denylist — calendar storage and sync (AOSP platform provider).",
+      "breaks": ["calendar storage", "calendar sync"]
+    },
+    {
+      "pkg": "com.android.providers.downloads",
+      "label": "Downloads Provider",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Download provider. Hard denylist — DownloadManager storage for browsers and apps (AOSP platform provider).",
+      "breaks": ["DownloadManager", "app downloads"]
+    },
+    {
+      "pkg": "com.android.providers.media.module",
+      "label": "Media Provider",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Media provider (mainline module, Android 11+). Hard denylist — media library and storage permissions (AOSP platform provider).",
+      "breaks": ["media library", "photo/video access", "media permissions"],
+      "minSdk": 30
+    },
+    {
+      "pkg": "com.android.providers.media",
+      "label": "Media Provider (legacy)",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Media provider (legacy, before Android 11). Hard denylist — media library and storage permissions (AOSP platform provider).",
+      "breaks": ["media library", "photo/video access", "media permissions"],
+      "maxSdk": 29
+    },
+    {
+      "pkg": "com.android.keychain",
+      "label": "KeyChain",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "KeyChain credential storage. Hard denylist — certificates and VPN/app credentials (AOSP platform service).",
+      "breaks": ["credential storage", "VPN certificates", "app certificates"]
+    },
+    {
+      "pkg": "com.android.bluetooth",
+      "label": "Bluetooth",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "AOSP Bluetooth stack. Hard denylist — platform Bluetooth service for accessories, audio, and pairing.",
+      "breaks": ["Bluetooth", "Bluetooth audio", "pairing"]
+    },
+    {
+      "pkg": "com.google.android.bluetooth",
+      "label": "Bluetooth (Google)",
+      "vendor": "Google",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Google Bluetooth. Hard denylist — platform Bluetooth service on GMS devices.",
+      "breaks": ["Bluetooth", "Bluetooth audio", "pairing"]
+    },
+    {
+      "pkg": "com.android.nfc",
+      "label": "NFC Service",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "NFC service. Hard denylist — near-field communication stack; disabling breaks tap-to-pay and transit cards on NFC hardware.",
+      "breaks": ["NFC", "tap-to-pay", "transit cards"]
+    },
+    {
+      "pkg": "com.android.networkstack",
+      "label": "NetworkStack",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "NetworkStack (mainline module). Hard denylist — DHCP, captive portal, and connectivity handling.",
+      "breaks": ["Wi-Fi connectivity", "captive portal", "network configuration"]
+    },
+    {
+      "pkg": "com.android.tethering",
+      "label": "Tethering",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Tethering (mainline module). Hard denylist — hotspot and USB/Ethernet tethering service.",
+      "breaks": ["hotspot", "USB tethering", "Ethernet tethering"]
+    },
+    {
+      "pkg": "com.android.cellbroadcastservice",
+      "label": "Cell Broadcast Service",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Cell broadcast service (mainline module, Android 12+). Hard denylist — emergency and public-warning alerts.",
+      "breaks": ["emergency alerts", "public warning broadcasts"],
+      "minSdk": 31
+    },
+    {
+      "pkg": "com.android.cellbroadcastreceiver",
+      "label": "Cell Broadcast Receiver",
+      "vendor": "AOSP",
+      "category": "protected",
+      "rating": "UNSAFE",
+      "description": "Cell broadcast receiver (legacy, before Android 12). Hard denylist — emergency and public-warning alerts.",
+      "breaks": ["emergency alerts", "public warning broadcasts"],
+      "maxSdk": 30
     },
     {
       "pkg": "android",
